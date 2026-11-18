@@ -1,0 +1,47 @@
+name: A001 numerical mutation audit
+
+on:
+  push:
+    branches:
+      - research/a001-mutation-audit
+    paths:
+      - research/a001/**
+      - .github/workflows/a001-mutation-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Record compiler
+        run: ${{ matrix.compiler }} --version
+      - name: Run original and all three C mutations
+        run: python3 research/a001/run_audit.py --source rc2/c/heat_1d_v2.c --output a001-results/${{ matrix.compiler }} --compiler ${{ matrix.compiler }}
+      - name: Require the expected numerical outcomes
+        shell: bash
+        run: |
+          python3 - "${{ matrix.compiler }}" <<'PY'
+          import json, sys
+          path = "a001-results/" + sys.argv[1] + "/results.json"
+          report = json.load(open(path, encoding="utf-8"))
+          assert report["cases"]["baseline"]["passes_one_step_oracle"]
+          assert report["summary"]["mutants"] == 3
+          assert report["summary"]["numerically_detected"] == 3
+          assert report["summary"]["mutants_bypassing_numerical_oracle"] == 0
+          print("Baseline accepted; all three numerical mutations detected.")
+          PY
+      - name: Preserve exact patches, source, commands, logs, hex traces and oracle results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a001-${{ matrix.compiler }}-evidence
+          path: a001-results/${{ matrix.compiler }}/
+          retention-days: 90
