@@ -1,0 +1,10 @@
+--- a/rc2/c/heat_1d_v2.c
++++ b/rc2/c/heat_1d_v2.c
+@@ -38,7 +38,7 @@
+         int im1 = (i == 0)     ? 0     : i - 1;
+         int ip1 = (i == n - 1) ? n - 1 : i + 1;
+         double uxx = (u[ip1] - 2.0 * u[i] + u[im1]) / dx2;
+-        L[i] = D_DIFF * uxx;
++        L[i] = (1.125 * D_DIFF) * uxx;
+     }
+ }

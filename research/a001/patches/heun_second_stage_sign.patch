@@ -1,0 +1,11 @@
+--- a/rc2/c/heat_1d_v2.c
++++ b/rc2/c/heat_1d_v2.c
+@@ -57,7 +57,7 @@
+ 
+     compute_L(U1, L, n, dx2);
+     for (int i = 0; i < n; i++) {
+-        double tmp = U1[i] + dt * L[i];
++        double tmp = U1[i] - dt * L[i];
+         u[i] = 0.5 * u[i] + 0.5 * tmp;
+     }
+     return 0;

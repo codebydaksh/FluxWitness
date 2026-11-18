@@ -1,0 +1,51 @@
+{
+  "source_sha256": "193b7cca59ec2c5a6122d8da3580dafe4f7b298ebf65929ece610ac2df3d5405",
+  "num_cells": 400,
+  "num_steps": 223,
+  "baseline_oracle_tolerance": 2e-15,
+  "detection_threshold": 1e-11,
+  "compilers": [
+    "gcc 14.2.0",
+    "clang 17.0.0"
+  ],
+  "full_compiler_stdout_hashes_equal": true,
+  "Frama_C_WP": "NOT RUN",
+  "Lean": "NOT RUN",
+  "Rocq": "NOT RUN",
+  "description": "Observed local exact-rational one-step check; not formal specification mutation resistance.",
+  "cases": {
+    "baseline": {
+      "source_sha256": "193b7cca59ec2c5a6122d8da3580dafe4f7b298ebf65929ece610ac2df3d5405",
+      "stdout_sha256": "ef91031175938a5782b4a6111c180fdb37d11f541918dd13208e0984ceff857d",
+      "oracle_one_step_peak": 1.8969458784858713e-16,
+      "final_analytic_peak": 7.027050163976867e-9
+    },
+    "boundary_left_neighbor": {
+      "source_sha256": "4934628f21e4e2748986a0e0171649094a7c68533cc01edb9d55088ab290f72a",
+      "stdout_sha256": "b894c13644b15c40a3ac9c2809ce52f8c7c2fcbd7fd353b252a2311e2ee2afbe",
+      "patch_sha256": "05f18da5b259068224bf4553deef2a8e5327ea24e1e392bc28e078a1c968bad8",
+      "oracle_one_step_peak": 0.000004921777481798313,
+      "final_analytic_peak": 0.00011562378886398328
+    },
+    "heun_second_stage_sign": {
+      "source_sha256": "4b2d6f9cd14ff78e92da7af4e213ade44e62ff7705e646d32d4f333a9bf1bf48",
+      "stdout_sha256": "a2c680762d259dbba10992624bab5a2a1ee821325ff35d805608399abe9c8ecf",
+      "patch_sha256": "0270dcb1bd86ba032451135183c8f0672105ae9373875fd3ee2b196ef930297a",
+      "oracle_one_step_peak": 0.00000614683372723469,
+      "final_analytic_peak": 0.0013688820905517485
+    },
+    "kernel_diffusivity_scale": {
+      "source_sha256": "6ea9f4b4c4976b321e302c41d51140c913265e26aea3675072b29ca930912c25",
+      "stdout_sha256": "db38516f1bdfa6fc562830dce47b79521a5db437d0b4fa4b861c2423d70e9b1d",
+      "patch_sha256": "1d0f5f0df44c5ae9d8e7608c356cbf736c756e87a179725aae9d83b0cc063b6d",
+      "oracle_one_step_peak": 7.683536255059689e-7,
+      "final_analytic_peak": 0.0001708396873756346
+    }
+  },
+  "summary": {
+    "mutants": 3,
+    "detected_numerically": 3,
+    "formal_specification_bypasses_found": 0,
+    "formal_specification_bypass_tested": false
+  }
+}

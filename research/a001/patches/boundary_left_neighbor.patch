@@ -1,0 +1,11 @@
+--- a/rc2/c/heat_1d_v2.c
++++ b/rc2/c/heat_1d_v2.c
+@@ -35,7 +35,7 @@
+ 
+ static void compute_L(const double *u, double *L, int n, double dx2) {
+     for (int i = 0; i < n; i++) {
+-        int im1 = (i == 0)     ? 0     : i - 1;
++        int im1 = (i == 0)     ? 1     : i - 1;
+         int ip1 = (i == n - 1) ? n - 1 : i + 1;
+         double uxx = (u[ip1] - 2.0 * u[i] + u[im1]) / dx2;
+         L[i] = D_DIFF * uxx;
