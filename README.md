@@ -8,6 +8,8 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 **Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
 
+**Phase 3, step 1.** The rounding bound now holds for any number of cells, any diffusivity, any stable timesteps and any starting data: after `K` steps the rounding error is at most **13 K A / 2⁵³**, where `A` bounds the starting data. The Phase 2 result follows as a special case. See [phase3/README.md](phase3/README.md).
+
 ## Figures
 
 ![Heat profile and change from initialization](figures/heat-profile.png)
@@ -25,6 +27,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `rc2/evidence/` | Recorded execution, proof, and Frama-C/WP evidence |
 | `rc2/README.md` | Detailed RC2 reproduction and trust statements |
 | `phase2/` | The solver in Lean and its unconditional error theorem |
+| `phase3/` | The rounding and total error bounds for any grid |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |
