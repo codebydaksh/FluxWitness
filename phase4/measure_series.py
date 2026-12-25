@@ -84,20 +84,24 @@ def measure(n, a, d, L, T, start=None):
     assert end_err <= new, "bound violated"
     return K, float(end_err), float(new), float(old)
 
-print(f"{'run':<26} {'cells':>5} {'steps':>5} {'measured':>10} {'Phase 4':>10} {'Phase 3':>10}  measured/Phase 4")
-def show(name, n, a, d, L, T, start=None):
-    K, e, b, old = measure(n, a, d, L, T, start)
-    print(f"{name:<26} {n:>5} {K:>5} {e:>10.3e} {b:>10.3e} {old:>10.3e}  {100*e/b:.0f}%", flush=True)
-def stored(path, name):
-    text = path.read_text(encoding="utf8")
-    v = [int(x) for x in re.search(name + r" : Array UInt64 := #\[(.*?)\]", text, re.S).group(1).split(",")]
-    assert len(v) == 400
-    return v
-show("infinite series, stored", 400, [(m, 0.5**m) for m in range(150)], 0.01, 6.0, 1.0, stored(here / "SeriesRun.lean", "seriesBits"))
-show("four terms, stored", 400, [(m, 0.5**m) for m in range(4)], 0.01, 6.0, 1.0, stored(here.parent / "phase3" / "FourTermRun.lean", "fourTermBits"))
-show("constant and wave 1", 400, [(0, 1.0), (1, 0.5)], 0.01, 6.0, 1.0)
-rnd = random.Random(1)
-for n, waves, d, L, T in [(50, 3, 0.3, 2.0, 0.05), (100, 10, 0.01, 1.0, 0.5), (200, 20, 0.01, 6.0, 1.0), (300, 5, 1.7, 0.5, 0.002)]:
-    a = [(m, rnd.uniform(-1, 1)) for m in rnd.sample(range(0, 2 * waves), waves)]
-    show(f"{waves} random waves", n, a, d, L, T)
-show("triangle, 199 waves", 200, [(0, 0.5)] + [(m, 4 / (math.pi * m)**2) for m in range(1, 398, 2)], 0.01, 1.0, 1.0)
+def main():
+    print(f"{'run':<26} {'cells':>5} {'steps':>5} {'measured':>10} {'Phase 4':>10} {'Phase 3':>10}  measured/Phase 4")
+    def show(name, n, a, d, L, T, start=None):
+        K, e, b, old = measure(n, a, d, L, T, start)
+        print(f"{name:<26} {n:>5} {K:>5} {e:>10.3e} {b:>10.3e} {old:>10.3e}  {100*e/b:.0f}%", flush=True)
+    def stored(path, name):
+        text = path.read_text(encoding="utf8")
+        v = [int(x) for x in re.search(name + r" : Array UInt64 := #\[(.*?)\]", text, re.S).group(1).split(",")]
+        assert len(v) == 400
+        return v
+    show("infinite series, stored", 400, [(m, 0.5**m) for m in range(150)], 0.01, 6.0, 1.0, stored(here / "SeriesRun.lean", "seriesBits"))
+    show("four terms, stored", 400, [(m, 0.5**m) for m in range(4)], 0.01, 6.0, 1.0, stored(here.parent / "phase3" / "FourTermRun.lean", "fourTermBits"))
+    show("constant and wave 1", 400, [(0, 1.0), (1, 0.5)], 0.01, 6.0, 1.0)
+    rnd = random.Random(1)
+    for n, waves, d, L, T in [(50, 3, 0.3, 2.0, 0.05), (100, 10, 0.01, 1.0, 0.5), (200, 20, 0.01, 6.0, 1.0), (300, 5, 1.7, 0.5, 0.002)]:
+        a = [(m, rnd.uniform(-1, 1)) for m in rnd.sample(range(0, 2 * waves), waves)]
+        show(f"{waves} random waves", n, a, d, L, T)
+    show("triangle, 199 waves", 200, [(0, 0.5)] + [(m, 4 / (math.pi * m)**2) for m in range(1, 398, 2)], 0.01, 1.0, 1.0)
+
+if __name__ == "__main__":
+    main()
