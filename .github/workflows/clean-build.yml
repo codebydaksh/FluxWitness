@@ -62,11 +62,12 @@ jobs:
           test "$(grep -c '^#print axioms' Phase3Audit.lean)" -eq \
             "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase3-axioms.log")"
           if grep -q sorryAx "$GITHUB_WORKSPACE/phase3-axioms.log"; then exit 1; fi
-      - name: Phase 3, measured rounding against the bound
+      - name: Phase 3, measured errors against the bounds
         working-directory: phase3
         run: |
-          lake build rungrid
+          lake build rungrid rungiven
           python3 measure_rounding.py
+          python3 measure_waves.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
