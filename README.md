@@ -8,6 +8,8 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 **Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
 
+**Phase 4 result.** The error theorem now holds for **any twice continuously differentiable starting profile**, on any grid, with any stable timesteps. The method error of each wave is exact, so the bound is close to the measured error: within 8% in six of eight tests, and within a factor of two in the other two. One run with infinitely many waves is proved to within **2.13 × 10⁻⁶** with no hypotheses. See [phase4/README.md](phase4/README.md).
+
 **Phase 3 result.** A theorem about the method, not one run: for any number of cells, any diffusivity, any stable timesteps and any finite sum of cosine waves, the program's distance to the exact solution is bounded by an explicit formula. Rounding contributes at most **13 K A / 2⁵³** after `K` steps, where `A` bounds the starting data. The Phase 2 result follows as a special case, and a second run with a four-term profile is proved to within **2.1 × 10⁻⁷** with no hypotheses. See [phase3/README.md](phase3/README.md).
 
 ## Figures
@@ -28,11 +30,13 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `rc2/README.md` | Detailed RC2 reproduction and trust statements |
 | `phase2/` | The solver in Lean and its unconditional error theorem |
 | `phase3/` | The error theorem for any grid and any finite sum of cosine waves |
+| `phase4/` | The error theorem for any smooth starting profile |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |
 | `supplements/wider-initialization/` | Post-RC2 wider initial-error theorem and certificates |
 | `supplements/nominal-reference/` | Post-RC2 nominal-diffusivity reference results |
+| `THIRD_PARTY_NOTICES.md` | Credit and licence text for FloatLib |
 | `docs/` | Scope, evidence provenance, release checksums and audit notes |
 | `release-assets/` | Public-distribution ZIPs, not byte-identical to the private original RC2 archive |
 
