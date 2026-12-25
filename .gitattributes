@@ -1,0 +1,6 @@
+# shell scripts must keep Unix line endings, or Linux machines cannot run them
+*.sh text eol=lf
+# keep every byte as released: the checksum lists depend on it
+rc2/** -text
+supplements/** -text
+release-assets/** -text

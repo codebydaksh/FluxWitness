@@ -6,6 +6,8 @@ FluxWitness collects Lean 4 proofs, C and Frama-C/WP evidence, numeric experimen
 
 An exact-rational checker certified the initial-error premise for 400 initial values from one instrumented C run. That run exhibited a peak final difference of about **7.027 × 10⁻⁹** from the numerically evaluated cosine reference. A separate comparison of C arithmetic against exact-real Heun arithmetic found **1.7243 × 10⁻¹⁵** maximum discrepancy after 223 steps, against the rounded model's accumulated budget **6.0433 × 10⁻¹³**. Measurements and formal claims have different scopes.
 
+**Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
+
 ## Figures
 
 ![Heat profile and change from initialization](figures/heat-profile.png)
@@ -22,6 +24,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `rc2/c/` | Shipped C heat solver source |
 | `rc2/evidence/` | Recorded execution, proof, and Frama-C/WP evidence |
 | `rc2/README.md` | Detailed RC2 reproduction and trust statements |
+| `phase2/` | The solver in Lean and its unconditional error theorem |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |

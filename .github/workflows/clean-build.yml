@@ -1,0 +1,56 @@
+# Independent clean build on a fresh GitHub machine. Free for public repositories.
+# Builds the frozen RC2 proofs and the Phase 2 proofs, then checks the Lean solver against the C program.
+name: clean-build
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checksums
+        run: |
+          for d in rc2 supplements/nominal-reference supplements/rounding supplements/wider-initialization; do
+            (cd "$d" && sha256sum --quiet -c SHA256SUMS.txt)
+          done
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: RC2, build from pinned sources
+        working-directory: rc2/lean
+        run: |
+          set -o pipefail
+          lake exe cache get
+          lake build ReleaseAudit 2>&1 | tee "$GITHUB_WORKSPACE/rc2-build.log"
+      - name: RC2, axiom audit
+        working-directory: rc2/lean
+        run: |
+          set -o pipefail
+          lake env lean ReleaseAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/rc2-axioms.log"
+          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/rc2-axioms.log")" -eq 6
+          if grep -q sorryAx "$GITHUB_WORKSPACE/rc2-axioms.log"; then exit 1; fi
+      - name: Phase 2, build
+        working-directory: phase2
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase2-build.log"
+      - name: Phase 2, axiom audit
+        working-directory: phase2
+        run: |
+          set -o pipefail
+          lake env lean Phase2Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase2-axioms.log"
+          test "$(grep -c '^#print axioms' Phase2Audit.lean)" -eq \
+            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase2-axioms.log")"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/phase2-axioms.log"; then exit 1; fi
+      - name: Phase 2, Lean solver against the C program
+        run: bash phase2/compare-with-c.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logs
+          path: "*.log"
