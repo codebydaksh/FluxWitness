@@ -8,3 +8,5 @@
 *.exe
 *.dll
 .DS_Store
+# written by rc2/lean/C3DriverLoop.lean while it builds
+rc2/lean/progress.txt
