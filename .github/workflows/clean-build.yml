@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 and 3 proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -49,6 +49,25 @@ jobs:
           if grep -q sorryAx "$GITHUB_WORKSPACE/phase2-axioms.log"; then exit 1; fi
       - name: Phase 2, Lean solver against the C program
         run: bash phase2/compare-with-c.sh
+      - name: Phase 3, build
+        working-directory: phase3
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase3-build.log"
+      - name: Phase 3, axiom audit
+        working-directory: phase3
+        run: |
+          set -o pipefail
+          lake env lean Phase3Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase3-axioms.log"
+          test "$(grep -c '^#print axioms' Phase3Audit.lean)" -eq \
+            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase3-axioms.log")"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/phase3-axioms.log"; then exit 1; fi
+      - name: Phase 3, measured errors against the bounds
+        working-directory: phase3
+        run: |
+          lake build rungrid rungiven
+          python3 measure_rounding.py
+          python3 measure_waves.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
