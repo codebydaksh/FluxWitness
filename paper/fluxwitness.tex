@@ -13,7 +13,7 @@
 \newcommand{\abs}[1]{\left|#1\right|}
 \title{A floating-point heat equation solver with a\\ machine-checked total error bound in Lean~4}
 \author{codebydaksh\\ \small\url{https://github.com/codebydaksh}}
-\date{Draft, 26 December 2026}
+\date{Preprint, 26 December 2026}
 \begin{document}
 \maketitle
 
@@ -221,7 +221,7 @@ The rounding term is a worst case. In long runs the measured rounding error was 
 smaller than $13KA/2^{53}$, because rounding errors largely cancel and the proof does not use
 this. For the grids shown here the method error is much larger than the rounding term.
 
-\section{What is checked and what is trusted}
+\section{What is checked and what is trusted}\label{sec:check}
 
 The development has about 4{,}500 lines of Lean, including tables of starting values. It has no \lean{sorry}, adds no axioms and does not use
 \lean{native\_decide}. Every main theorem depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
@@ -270,6 +270,16 @@ schemes that we found prove properties over the real numbers, or treat floating 
 error model that is not tied to a running program. We found none that bounds the distance from a floating-point
 program's output to the solution of a partial differential equation. A search cannot rule out work that
 we missed.
+
+\section*{Use of AI tools}
+
+GPT (OpenAI) and Claude Opus (Anthropic) wrote the code and the Lean proofs. The original C program and the first
+Lean proofs came from both. Claude Opus wrote the Lean solver, the proofs in the folders \lean{phase2}, \lean{phase3} and \lean{phase4}, the
+measurement scripts and the text of this preprint, and carried out the literature search. The author chose the problem and the
+goals, directed and approved each step, and read the theorems. The author is responsible for the content.
+
+The proofs do not have to be trusted because of who wrote them. Lean's kernel and a second checker accept them
+(Section~\ref{sec:check}). What a reader has to check by hand are the definitions and the theorem statements.
 
 \paragraph{Availability.}
 Sources, build instructions, logs and the scripts for the table and the figure:
