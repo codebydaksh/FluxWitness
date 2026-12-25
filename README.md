@@ -36,7 +36,9 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |
 | `supplements/wider-initialization/` | Post-RC2 wider initial-error theorem and certificates |
 | `supplements/nominal-reference/` | Post-RC2 nominal-diffusivity reference results |
-| `THIRD_PARTY_NOTICES.md` | Credit and licence text for FloatLib |
+| `paper/` | Paper draft, with its figure and scripts |
+| `LICENSE` | Apache License 2.0 |
+| `THIRD_PARTY_NOTICES.md` | Files and proofs from other projects, with their licences |
 | `docs/` | Scope, evidence provenance, release checksums and audit notes |
 | `release-assets/` | Public-distribution ZIPs, not byte-identical to the private original RC2 archive |
 
@@ -52,4 +54,8 @@ The original frozen RC2 ZIP is preserved **outside this public repository** with
 
 `d55c547640122ca101adba48b4fccd4d70067c2978a2a4c96983a76e5079a1b0`
 
-This repository is a **path-redacted public distribution**, not an identical byte-for-byte reproduction of the original archive. A few archived machine-path strings were replaced; no theorem statements or proof commands were rewritten. See [distribution provenance](docs/DISTRIBUTION_PROVENANCE.md) for the exact modified files. Each public-distribution ZIP has its own checksum and is distinct from the original frozen RC2 archive. No license or DOI is asserted here.
+This repository is a **path-redacted public distribution**, not an identical byte-for-byte reproduction of the original archive. A few archived machine-path strings were replaced; no theorem statements or proof commands were rewritten. See [distribution provenance](docs/DISTRIBUTION_PROVENANCE.md) for the exact modified files. Each public-distribution ZIP has its own checksum and is distinct from the original frozen RC2 archive. No DOI is asserted here.
+
+## Licence
+
+Copyright 2026 codebydaksh. Licensed under the [Apache License 2.0](LICENSE). A few files belong to other projects and keep their own licences. They are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

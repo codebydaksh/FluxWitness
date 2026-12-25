@@ -1,5 +1,17 @@
 # Third-party notices
 
+The Apache License 2.0 in `LICENSE` covers the work of codebydaksh. It does not cover the files below.
+
+## Why3 and Frama-C model files
+
+These two files were exported by Frama-C/WP as part of the recorded evidence. They are also inside the RC2 archives in
+`release-assets/`. They come from Frama-C and [Why3](https://www.why3.org/) and stay under the GNU Lesser General Public License, version 2.1.
+
+- `rc2/evidence/c2-wp-postcondition-export-20261107/run-mUCtyS/model-cfloat.mlw`
+- `rc2/evidence/c2-wp-postcondition-export-20261107/run-mUCtyS/model-ieee_float.mlw`
+
+## Mathlib and FloatLib
+
 The Lean proofs build on two libraries, which are downloaded at build time and are not part of this
 repository: [Mathlib](https://github.com/leanprover-community/mathlib4) (Apache License 2.0) and
 [FloatLib](https://github.com/lean-dojo/FloatLib) (MIT License).
