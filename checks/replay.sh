@@ -8,13 +8,13 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
-for dir in phase2 phase3 phase4 phase5 phase6 phase7; do (cd "$root/$dir" && lake build | tail -1); done
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8; do (cd "$root/$dir" && lake build | tail -1); done
 cd "$root/phase7"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
 echo
 echo "== leanchecker"
-for dir in phase2 phase3 phase4 phase5 phase6 phase7; do
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8; do
   for file in "$root/$dir"/*.lean; do
     m="$(basename "$file" .lean)"
     case "$m" in lakefile|RunGiven|RunTransport|RunEquations|*Audit) continue ;; esac
@@ -45,5 +45,12 @@ check Formula       FluxWitnessP7.rounding_bound
 check LineEquation  FluxWitnessP7.line_error
 check PlaneHeat     FluxWitnessP7.plane_error
 check Burgers       FluxWitnessP7.burgers_error
+cd "$root/phase8"
+check HeatUnique    FluxWitnessP8.heat_unique
+check HeatUnique    FluxWitnessP8.heat_exists
+check FixedTime     FluxWitnessP8.scheme_fixed_time
+check FixedTime     FluxWitnessP8.program_fixed_time
+check BenchmarkUnique FluxWitnessP8.stored_run_any
+check BenchmarkUnique FluxWitnessP8.series_run_any
 echo
 echo "all checks passed"

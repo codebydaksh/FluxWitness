@@ -25,9 +25,10 @@ discretisation in space and time, and every rounding, and the theorem also shows
 for any number of cells, any stable sequence of timesteps and any twice continuously
 differentiable starting profile. The method error is kept as an exact expression for each cosine
 wave, so the bound is close to the truth: in six of eight test runs the measured error is at least
-92\% of the bound. We also prove explicit rates. In exact arithmetic the scheme converges for every such
-profile, uniformly in time, in the diffusivity and in the choice of stable timesteps. For two concrete runs on 400 cells the
-theorem has no hypotheses at all. The proofs use only Lean's three standard axioms and were rechecked by a second,
+92\% of the bound. We also prove explicit rates for every such profile. In exact arithmetic the scheme converges
+uniformly in time, in the diffusivity and in the choice of stable timesteps, and it is second order at every fixed positive time.
+The exact solution is proved to be unique, so the theorems hold for any classical solution. For two concrete runs on 400 cells there
+are no hypotheses on the program at all. The proofs use only Lean's three standard axioms and were rechecked by a second,
 independent proof checker.
 \end{abstract}
 
@@ -49,11 +50,12 @@ machine code, and the theorems are about that same function.
 \begin{itemize}
 \item A total error bound for the program on every grid, for every stable timestep sequence and every
   $C^2$ starting profile (Theorem~\ref{thm:main}). It is a statement about each finite run.
-\item Two runs for which the bound is a number and the theorem has no hypotheses
+\item Two runs for which the bound is a number and there are no hypotheses on the program
   (Theorem~\ref{thm:runs}).
-\item Explicit rates, uniform in time, and convergence of the scheme in exact arithmetic
-  (Theorem~\ref{thm:rate}). They rest on one inequality for all waves:
-  the method error of wave $m$ is at most $\frac12(k_mh)^2$ (Proposition~\ref{prop:rate}).
+\item Explicit rates for every $C^2$ profile (Theorem~\ref{thm:rate}). Uniformly in time the order is one, and the scheme
+  converges in exact arithmetic. At a fixed positive time the order is two.
+\item Existence and uniqueness of the classical solution (Theorem~\ref{thm:unique}). So the bounds do not depend on the
+  formula we use for the solution.
 \item A method error that is exact for each wave. This avoids Taylor estimates that grow without limit
   for high waves, and no wave contributes more than its own coefficient $\abs{a_m}$.
 \end{itemize}
@@ -90,6 +92,16 @@ $a_0=\frac1L\int_0^L f$ and $a_m=\frac2L\int_0^L f(x)\cos(k_mx)\,dx$ for $m\ge1$
 \begin{equation}\label{eq:series}
  u(x,t)=\sum_{m\ge0}a_m\,e^{-Dk_m^2t}\cos(k_mx).
 \end{equation}
+A \emph{classical solution} of~\eqref{eq:heat} up to time $T$ is a function that is continuous on $[0,L]\times[0,T]$, equals $f$ at $t=0$, satisfies
+$u_t=Du_{xx}$ for $0<x<L$ and $0<t\le T$, and has zero slope at both ends for $0<t\le T$. At $t=T$ and at the two ends
+the derivatives are one-sided.
+
+\begin{theorem}[\lean{heat\_exists}, \lean{heat\_unique}]\label{thm:unique}
+Let $f$ be twice continuously differentiable, $L>0$ and $D>0$. Then~\eqref{eq:series} is a classical solution of~\eqref{eq:heat} up to every
+time $T$, and it is the only one on $[0,L]\times[0,T]$.
+\end{theorem}
+
+So $u$ below is the solution of~\eqref{eq:heat}, not only one solution.
 For $K$ steps and final time $T$, define the factor of wave $m$ in the scheme and in the equation:
 \begin{equation}\label{eq:factors}
  G_m=\prod_{j<K}\Bigl(1-z_j+\tfrac12z_j^2\Bigr),\quad z_j=\frac{4d\tau_j}{q}\sin^2\frac{m\pi}{2n},
@@ -124,7 +136,7 @@ Waves that the grid cannot resolve are not computed correctly, and the bound sho
 the same in every cell, so $G_m=1$ while $H_m$ is close to $0$. This is aliasing. Such a wave
 contributes about $\abs{a_m}$ to the bound.
 
-\begin{theorem}[\lean{stored\_run\_error}, \lean{series\_run\_error}]\label{thm:runs}
+\begin{theorem}[\lean{stored\_run\_any}, \lean{series\_run\_any}]\label{thm:runs}
 Take 400 cells, $L=6$, $D=1/100$, final time $1$ and $223$ equal steps, and write $\theta=\pi x/6$. The program,
 applied to 400 stored starting values, returns 400 finite numbers whose distance to the exact solution is at most
 \begin{itemize}
@@ -134,7 +146,7 @@ applied to 400 stored starting values, returns 400 finite numbers whose distance
 \end{itemize}
 \end{theorem}
 
-Theorem~\ref{thm:runs} has no hypotheses. The kernel checks that the stored starting values are
+Theorem~\ref{thm:runs} has no hypotheses on the program or its input. The kernel checks that the stored starting values are
 finite and within $10^{-15}$ of the profile, that the step count computed by the program is $223$, and that
 each step is stable.
 
@@ -142,19 +154,28 @@ each step is stable.
 Let $B\ge\abs{f''}$ on $[0,L]$ and $R=\abs{f'(0)}+\abs{f'(L)}+LB$. Let
 $\delta=\abs{\tilde Dt-DT}$ with $\tilde D=dh^2/q$ and $t=\sum_{j<K}\tau_j$ be the gap between stored and intended parameters.
 
-\begin{theorem}[\lean{scheme\_smooth}, \lean{scheme\_converges}, \lean{program\_smooth}, \lean{program\_second\_order}]\label{thm:rate}
+\begin{theorem}[rates]\label{thm:rate}
 Let $f$ be twice continuously differentiable.
 \begin{itemize}
-\item \emph{Exact arithmetic.} Let $D\ge0$ and let real timesteps satisfy $\tau_j\ge0$ and $2D\tau_j\le h^2$. After any number of steps the scheme is
+\item \emph{Exact arithmetic, all times.} Let $D\ge0$ and let real timesteps satisfy $\tau_j\ge0$ and $2D\tau_j\le h^2$. After any number of steps the scheme is
   within $\sqrt2\,R\,h$ of $u$ at the time reached, in every cell. So for each $\varepsilon>0$ there is an $N$ such that for all
   $n\ge N$ the error is at most $\varepsilon$, for every time, every $D$ and every such sequence of timesteps.
-\item \emph{The program.} Under the conditions of Theorem~\ref{thm:main}, the sum in~\eqref{eq:main} is at most
-  $2R\sqrt{h^2/2+\delta}$. If $\sum\abs{a_m}k_m^2<\infty$, it is also at most $(h^2/2+\delta)\sum\abs{a_m}k_m^2$.
+\item \emph{Exact arithmetic, fixed time.} If also $D>0$ and the time $t$ reached is positive, the scheme is within
+  \[ \frac{2R}{L}\Bigl(1+\frac{L^2}{Dt}\Bigr)h^2 \]
+  of $u$ at time $t$, in every cell.
+\item \emph{The program.} Under the conditions of Theorem~\ref{thm:main}, the sum in~\eqref{eq:main} can be replaced by
+  $2R\sqrt{h^2/2+\delta}$. If $0<S\le\min(\tilde Dt,DT)$, it can be replaced by
+  \[ \frac{2R}{L}\Bigl(\Bigl(1+\frac{L^2}{S}\Bigr)h^2+\frac{L^2}{6S}\,\delta\Bigr). \]
+  If $\sum\abs{a_m}k_m^2<\infty$, it can be replaced by $(h^2/2+\delta)\sum\abs{a_m}k_m^2$.
 \end{itemize}
 \end{theorem}
 
-The last case covers profiles that are smooth and flat at the ends, and gives second order. For a general $C^2$ profile the
-proved order is one. Section~\ref{sec:measure} shows that a bound uniform in time cannot be better for the profile $f(x)=x$ in our measurements.
+In Lean the parts are \lean{scheme\_smooth} and \lean{scheme\_converges}, then \lean{scheme\_fixed\_time}, then \lean{program\_smooth},
+\lean{program\_fixed\_time} and \lean{program\_second\_order}.
+
+So the order is two at every fixed positive time. The constant grows without limit as $t\to0$, and for all times at once the proved order is
+one. Our measurements suggest that this is the true order for $f(x)=x$ (Section~\ref{sec:measure}). The last case covers profiles that are smooth and flat at the
+ends, and gives second order for all times at once.
 
 These rates do not say that the \emph{program} converges. Stability forces at least $2DT/h^2$ steps, so the rounding term
 grows like $n^2$. In fixed precision the total bound is smallest on some finite grid.
@@ -207,8 +228,30 @@ Under the conditions of Theorem~\ref{thm:main}, $\abs{G_m-H_m}\le\min\bigl(1,\ k
 Take $\delta=0$ and $s=(k_mh)^2$. If $s\ge2$, the bound is at least $1$ and there is nothing to show, because $G_m$ and $H_m$
 lie in $[0,1]$. If $s\le2$, stability allows $c=h^2/(2\tilde D)$ in Proposition~\ref{prop:factor}, and
 its right-hand side is at most $\frac{s}{12}+\frac{s^2}{12}+\frac{s^3}{48}\le\frac s2$. Time and diffusivity cancel.
-Theorem~\ref{thm:rate} follows by summing over $m$. For a $C^2$ profile, $\abs{a_m}k_m^2\le2R/L$, and
+The bounds of Theorem~\ref{thm:rate} without a fixed time follow by summing over $m$. For a $C^2$ profile, $\abs{a_m}k_m^2\le2R/L$, and
 $\sum_{m\ge1}\min(m^{-2},\sigma^2)\le\pi\sigma$ by comparison with the arctangent.
+
+\paragraph{Second order at a fixed time.}
+The heat equation damps high waves, but the scheme does not damp all of them. On the grid, wave $m=qn+r$ with $0\le r<n$ looks like a wave with
+number $\min(r,n-r)$, and hardly decays when $m$ is close to a multiple of $n$. The proof has to show that these waves have small coefficients
+and are few.
+
+\begin{proposition}[\lean{low\_gap\_time}, \lean{total\_decay}]\label{prop:decay}
+Let $G_m$ and $H_m$ be the factors of the exact scheme and of the equation at the same time $t$, with $Dt>0$ and stable steps. Then $0\le H_m\le G_m$ and
+\[
+ G_m-H_m\le\frac{4h^2}{3Dt}\quad\text{if }2m\le n,\qquad\qquad
+ G_m\le\exp\Bigl(-\frac{Dt}{h^2}\sin^2(k_mh)\Bigr)\quad\text{for every }m.
+\]
+\end{proposition}
+
+For the first part, one step adds at most $\frac3{16}(k_mh)^2y$ to the gap, with $y=Dk_m^2\tau$, and multiplies the old gap by at most $e^{-2y/5}$.
+By induction $G_m-H_m\le\frac38(k_mh)^2Y e^{-2Y/5}$ with $Y=Dk_m^2t$, and $Y^2e^{-2Y/5}$ is bounded. For the second part,
+one step has the factor $1-z+\frac12z^2\le e^{-z(1-z/2)}$ with $z=4\lambda\sin^2\phi$, $\lambda=D\tau/h^2\le\frac12$ and $\phi=\frac12k_mh$. Since $z/2\le\sin^2\phi$, the
+exponent is at least $4\lambda\sin^2\phi\cos^2\phi=\lambda\sin^2(k_mh)$.
+
+Now multiply by $\abs{a_m}\le\frac{2R}{L}k_m^{-2}$ and sum. The waves with $2m\le n$ give at most $\frac29\cdot\frac{2R}L\cdot\frac{L^2}{Dt}h^2$. For the others,
+$m^{-2}\le4n^{-2}(q+1)^{-2}$. The sum over $q$ converges, and the sum over $r$ of $\exp(-\frac{Dt}{h^2}\sin^2\frac{r\pi}n)$ is at most $1+\frac{\pi^2}{12}\frac{L^2}{Dt}$, whatever $n$ is. So
+these waves are also of size $h^2$ (\lean{fixed\_time\_sum}).
 
 \paragraph{The exact solution.}
 \begin{proposition}[\lean{cosineSeries\_heat}, \lean{\_initial}, \lean{\_continuous}, \lean{\_boundary}]\label{prop:pde}
@@ -216,6 +259,11 @@ If $\sum\abs{a_m}<\infty$ and $D>0$, the function~\eqref{eq:series} satisfies $u
 every $t>0$. It equals $\sum a_m\cos(k_mx)$ at $t=0$, is continuous on $\{t\ge0\}$, and has $u_x=0$
 at $x=0$ and $x=L$ for $t>0$.
 \end{proposition}
+
+Theorem~\ref{thm:unique} needs one more step, uniqueness. Let $u$ and $v$ be classical solutions with the same start, and let $\varepsilon>0$. The function
+$w=u-v-\varepsilon\bigl((x-\frac L2)^2+(2D+1)t\bigr)$ has a largest value on $[0,L]\times[0,T]$. It is not at an end, because there $w$ increases
+towards the inside. It is not at an inner point with $t>0$, because there $w_t\ge0\ge Dw_{xx}$, while $w_t=Dw_{xx}-\varepsilon$. So it is at $t=0$, where $w\le0$. Letting
+$\varepsilon\to0$ gives $u\le v$, and by symmetry $u=v$.
 
 \begin{proposition}[\lean{cosCoeff\_summable}, \lean{cosCoeff\_hasSum}]\label{prop:smooth}
 If $f$ is twice continuously differentiable, then $\sum\abs{a_m}<\infty$ and $f(x)=\sum a_m\cos(k_mx)$ for all
@@ -256,9 +304,11 @@ Figure~\ref{fig:conv}a refines the grid for the profile with every wave, with $\
 divides both the error and the bound by about four, as expected for this very smooth profile.
 
 We also tested the rate for general $C^2$ profiles, with $L=D=1$, $\tau=h^2/2$ and 25 to 400 cells. For $f(x)=x$, whose slope does not vanish at
-the ends, the largest error over the first 20 steps was $0.0664\,h$ on every grid, and occurred after the first step. At the fixed
-time $0.1$ the error fell by a factor of about four per halving. So first order appears to be the true
-order uniformly in time, while the constant $\sqrt2R$ is about 40 times too large here.
+the ends, the largest error over the first 20 steps was $0.0664\,h$ on every grid, and occurred after the first step.
+So first order appears to be the true order uniformly in time, while the constant $\sqrt2R$ is about 40 times too large here.
+At the fixed time $0.1$ we took $f(x)=x$, $x^2$ and $\abs{x-0.3}^{5/2}$. The last one has two continuous derivatives but not three. For all three the error
+fell by a factor between 4.0 and 4.1 per halving, as Theorem~\ref{thm:rate} says. The constant in the theorem is about 700 to 1{,}150 times too large
+at this time. The rates explain the order. For the size of the error in a given run, \eqref{eq:main} is the bound to use.
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{convergence.pdf}
@@ -273,12 +323,13 @@ this. For the grids shown here the method error is much larger than the rounding
 
 \section{What is checked and what is trusted}\label{sec:check}
 
-The development has about 5{,}100 lines of Lean, including tables of starting values. It has no \lean{sorry}, adds no axioms and does not use
+The development has about 6{,}200 lines of Lean, including tables of starting values. It has no \lean{sorry}, adds no axioms and does not use
 \lean{native\_decide}. Every main theorem depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 All new modules were replayed with Lean's own \lean{leanchecker}. The main theorems were also exported and checked by
-\lean{nanoda} 0.4.19, a separate checker written in Rust. It checked 50{,}726 declarations for Theorem~\ref{thm:main}, 36{,}134 and
-33{,}124 for the two parts of Theorem~\ref{thm:runs}, and 47{,}185, 51{,}170 and 32{,}740 for \lean{scheme\_converges}, \lean{program\_smooth} and
-\lean{program\_second\_order}. The script \lean{checks/replay.sh} repeats these checks and prints the hash of each export. A public workflow
+\lean{nanoda} 0.4.19, a separate checker written in Rust. It checked 50{,}726 declarations for Theorem~\ref{thm:main}, 36{,}370 and
+33{,}880 for the two parts of Theorem~\ref{thm:runs}, and 47{,}185, 51{,}170 and 32{,}740 for \lean{scheme\_converges}, \lean{program\_smooth} and
+\lean{program\_second\_order}. For Theorem~\ref{thm:unique} it checked 19{,}277 declarations (\lean{heat\_unique}) and 47{,}051 (\lean{heat\_exists}), and for the rates at
+a fixed time 48{,}370 (\lean{scheme\_fixed\_time}) and 52{,}310 (\lean{program\_fixed\_time}). The script \lean{checks/replay.sh} repeats these checks and prints the hash of each export. A public workflow
 runs it on a fresh machine, rebuilds the proofs, compares the axiom lists and repeats the measurements of Table~\ref{tab:runs}.
 
 The following is trusted. The theorems are about Lean's logical model of \lean{Float}. When the
@@ -286,11 +337,9 @@ compiled program runs, one also relies on Lean's compiler and runtime, the C com
 expressions gave the same bits in all 400 cells for the first run of Theorem~\ref{thm:runs}.
 
 \paragraph{Limits.}
-The equation has one space dimension, constant diffusivity and reflecting ends. We prove that
-\eqref{eq:series} solves~\eqref{eq:heat}, but the uniqueness of the solution, which is classical, is not
-formalised. The program has no convergence theorem, for the reason given after Theorem~\ref{thm:rate}. At a fixed time
-$T>0$ one expects second order for every $C^2$ profile, because the heat equation damps the high waves. We measured this but
-did not prove it.
+The equation has one space dimension, constant diffusivity and reflecting ends. The program has no convergence theorem, for the
+reason given after Theorem~\ref{thm:rate}. The constants in Theorem~\ref{thm:rate} are far from sharp. We did not prove that first order is the best possible
+uniformly in time.
 
 \section{Related work}\label{sec:related}
 
@@ -329,7 +378,7 @@ we missed.
 \section*{Use of AI tools}
 
 GPT (OpenAI) and Claude Opus (Anthropic) wrote the code and the Lean proofs. The original C program and the first
-Lean proofs came from both. Claude Opus wrote the Lean solver, the proofs in the folders \lean{phase2} to \lean{phase5}, the
+Lean proofs came from both. Claude Opus wrote the Lean solver, the proofs in the folders \lean{phase2} to \lean{phase5} and \lean{phase8}, the
 measurement scripts and the text of this preprint, and carried out the literature search. The author chose the problem and the
 goals, directed and approved each step, and read the theorems. The author is responsible for the content.
 
@@ -338,7 +387,8 @@ The proofs do not have to be trusted because of who wrote them. Lean's kernel an
 
 \paragraph{Availability.}
 Sources, build instructions, logs and the scripts for the table and the figure:
-\url{https://github.com/codebydaksh/FluxWitness}, folders \lean{phase2} to \lean{phase5}, \lean{checks} and \lean{paper}.
+\url{https://github.com/codebydaksh/FluxWitness}, folders \lean{phase2} to \lean{phase5}, \lean{phase8}, \lean{checks} and \lean{paper}. The folders \lean{phase6} and
+\lean{phase7} contain work on other equations that this paper does not describe.
 
 \begin{thebibliography}{99}\small
 \bibitem{boldo13} S.~Boldo, F.~Cl\'ement, J.-C.~Filli\^atre, M.~Mayero, G.~Melquiond, P.~Weis.

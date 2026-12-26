@@ -28,7 +28,7 @@ error, the gap between stored and intended parameters, and the rounding term `13
 
 - The *program* has no convergence theorem. Finer grids need more steps, so the rounding term grows like `n²`. In
   fixed precision the bound is smallest on some finite grid.
-- First order is proved for general `C²` profiles, uniformly in time. Second order at a fixed time is expected and measured, but not proved.
+- First order is proved for general `C²` profiles, uniformly in time. Second order at a fixed time is proved in Phase 8.
 
 ## Measured
 

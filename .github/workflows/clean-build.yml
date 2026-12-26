@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 7 proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 to 8 proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -135,6 +135,24 @@ jobs:
         run: |
           lake build runequations
           python3 measure_equations.py
+      - name: Phase 8, build
+        working-directory: phase8
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase8-build.log"
+      - name: Phase 8, axiom audit
+        working-directory: phase8
+        run: |
+          set -o pipefail
+          lake env lean Phase8Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase8-axioms.log"
+          test "$(grep -c '^#print axioms' Phase8Audit.lean)" -eq \
+            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase8-axioms.log")"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/phase8-axioms.log"; then exit 1; fi
+      - name: Phase 8, measured rate at a fixed time
+        working-directory: phase8
+        run: |
+          gcc -O3 measure_fixed_time.c -o "$RUNNER_TEMP/measure_fixed_time" -lm
+          "$RUNNER_TEMP/measure_fixed_time"
       - name: Independent checks, leanchecker and nanoda
         run: |
           set -o pipefail
