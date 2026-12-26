@@ -181,9 +181,8 @@ jobs:
         run: |
           set -o pipefail
           lake env lean Phase9bAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-axioms.log"
-          test "$(grep -c '^#print axioms' Phase9bAudit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9b-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9b-axioms.log"; then exit 1; fi
+          python3 ../checks/axioms.py --self-test
+          python3 ../checks/axioms.py Phase9bAudit.lean "$GITHUB_WORKSPACE/phase9b-axioms.log"
       - name: Phase 9b, exact checks and measured errors against the bounds
         working-directory: phase9b
         run: |
@@ -200,9 +199,8 @@ jobs:
         run: |
           set -o pipefail
           lake env lean Phase9cAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9c-axioms.log"
-          test "$(grep -c '^#print axioms' Phase9cAudit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9c-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9c-axioms.log"; then exit 1; fi
+          python3 ../checks/axioms.py --self-test
+          python3 ../checks/axioms.py Phase9cAudit.lean "$GITHUB_WORKSPACE/phase9c-axioms.log"
       - name: Phase 9c, exact test of the classification and the certified run
         working-directory: phase9c
         run: |

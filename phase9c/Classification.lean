@@ -1,7 +1,7 @@
 import Negative
 import WaveKernel
 
-/-! **The complete answer.** For weights that are not negative and add up to at most one, the response to one push is never negative exactly when
+/-! **The complete answer**, for one push on an infinite grid. For fixed weights that are not negative and add up to at most one, the response to one push is never negative exactly when
 at most one direction is active, or exactly two are and the timestep is the largest one. In every other case it is negative at infinitely many times. -/
 namespace FluxWitnessP9c
 open FluxWitnessP9 FluxWitnessP9b Finset
@@ -183,7 +183,7 @@ theorem eventually_nonneg_iff (a : ι → ℝ) (a0 : ∀ i, 0 ≤ a i) (s : ∑ 
   obtain ⟨k, hk, x, hx⟩ := bad_negative a a0 s hb K
   exact absurd (h k hk x) (not_le.mpr hx)
 
-/-- For the plane: never negative exactly at the largest timestep, or when one of the two directions is switched off. -/
+/-- For the plane with two positive weights: never negative exactly when they add up to one. Weights equal to zero are covered by `nonneg_iff`. -/
 theorem plane_iff (a b : ℝ) (a0 : 0 < a) (b0 : 0 < b) (s : a + b ≤ 1) : (∀ k m n, 0 ≤ planePush a b k m n) ↔ a + b = 1 := by
   refine ⟨fun h => ?_, fun h => planePush_nonneg a b a0.le b0.le h⟩
   by_contra hne

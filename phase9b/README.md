@@ -5,7 +5,7 @@ A solver for a vibrating sheet, `u_tt = c₁² u_xx + c₂² u_yy`, on a periodi
     def membraneCell (r q p w e s n : Float) : Float := r * (w + e) + q * (s + n) - p
 
 `w e s n` are the four neighbours now, `p` is the same point one step earlier. `r` and `q` are the stored values of
-`a = (c₁ dt / h₁)²` and `b = (c₂ dt / h₂)²`. The scheme is stable for `a + b ≤ 1`, and the largest stable timestep is `a + b = 1`.
+`a = (c₁ dt / h₁)²` and `b = (c₂ dt / h₂)²`. The CFL range is `a + b ≤ 1`, and "the largest timestep" means `a + b = 1`.
 
 ## When is the response to one push never negative?
 

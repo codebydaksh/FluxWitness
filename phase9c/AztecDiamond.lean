@@ -3,7 +3,8 @@ import Mathlib.Algebra.Polynomial.Reverse
 
 /-! The two-dimensional response at the largest timestep is known from another field. It is the creation rate of biased random domino tilings of
 the Aztec diamond: Cohn, Elkies and Propp, Proposition 23, and Boutillier, Bouttier, Chapuy, Corteel and Ramassamy, Proposition 21. There it is
-a probability, so it is not negative. This file proves that both formulas agree. -/
+a probability. This file proves that the two formulas give the same numbers. It says nothing about tilings: that the formula is a probability is
+taken from the literature. -/
 namespace FluxWitnessP9c
 open FluxWitnessP9 FluxWitnessP9b Polynomial
 
@@ -41,7 +42,7 @@ theorem scaled (c s : ℝ) (c0 : c ≠ 0) (s0 : s ≠ 0) (m n A : ℕ) : ((C s *
   ring
 
 /-- **The bridge.** With `a = 1/(1+l)` and `b = l/(1+l)`, the response after `n = p + q` steps at the point `(x, y) = (q - j, j - p)` is the
-creation rate `(l/(1+l))^n c(A, B) c(B, A)` with `A = (n - x - y)/2 = p` and `B = (n + x - y)/2 = p + q - j`. -/
+creation rate `Cr(x, y, n+1) = (l/(1+l))^n c(A, B) c(B, A)` with `A = (n - x - y)/2 = p` and `B = (n + x - y)/2 = p + q - j`. -/
 theorem creation_rate (l : ℝ) (l0 : 0 < l) (p q j : ℕ) (hj : j ≤ p + q) :
     planePush (1/(1+l)) (l/(1+l)) (p+q) ((q:ℤ) - j) ((j:ℤ) - p) =
       (l/(1+l))^(p+q) * aztec l p (p+q-j) (p+q) * aztec l (p+q-j) p (p+q) := by

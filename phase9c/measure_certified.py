@@ -1,4 +1,5 @@
 """The certified run of `stored_membrane_run`, measured at every step from 0 to 1000 from the very numbers in the proof file.
+The errors are computed from a Python copy of the program. The compiled Lean program is run at the steps in `lean_steps`, and must give the same bits.
 Phase 9b measured the same wave from starting values rounded in another way; both runs are shown here. Python standard library only.
 Usage, from phase9c/, after `lake build runmembrane` in phase9b/:   python measure_certified.py"""
 import re, sys
@@ -13,7 +14,13 @@ exe = p9b / ".lake" / "build" / "bin" / ("runmembrane" + end)
 text = (p9b / "MembraneRun.lean").read_text(encoding="utf8")
 block = text[text.index("def waveBits"):]; block = block[block.index("#[") + 2:]; block = block[:block.index("]")]
 certified = [int(t, 0) for t in re.findall(r"0x[0-9a-fA-F]+|\d+", block)]
-assert len(certified) == 1024
+def need(ok, text):
+    if not ok: raise SystemExit("FAILED: " + text)
+need(len(certified) == 1024, "1024 starting values")
+lean_steps = sorted({*range(0, 1001, 50), 1, 2, 931, 976, 999})
+def lean_run(k, start):
+    lines = "\n".join(map(str, [32, 32, k, bits(0.5), bits(0.5)] + [0] * 1024 + start)) + "\n"
+    return [int(t) for t in subprocess.run([str(exe)], input=lines, capture_output=True, text=True, check=True).stdout.split()]
 wave = [cos(PI * (2 * i + 1) / 32) for i in range(32)]
 exact0 = [x * y for x in wave for y in wave]
 rounded = [bits(float(x)) for x in exact0]
@@ -35,9 +42,9 @@ for name, start in (("numbers in the proof file", certified), ("Phase 9b measure
     for k, u in zip(range(1001), levels(start)):
         err = max(abs(F(x) - clock[k % 32] * e) for x, e in zip(u, exact0))
         if err > worst: worst, where = err, k
-    lines = "\n".join(map(str, [32, 32, 1000, bits(0.5), bits(0.5)] + [0] * 1024 + start)) + "\n"
-    lean = [int(t) for t in subprocess.run([str(exe)], input=lines, capture_output=True, text=True, check=True).stdout.split()]
-    assert lean == [bits(x) for x in u], "Python and Lean disagree"
-    assert worst <= F(21, 10**10)
+        if k in lean_steps: need(lean_run(k, start) == [bits(x) for x in u], f"Python and Lean differ at step {k}")
+    need(worst <= F(21, 10**10), "the proved bound")
     print(f"{name:<28} largest error over steps 0 to 1000: {float(worst):.3e} (at step {where}); at step 1000: {float(err):.3e}")
-print("proved for every one of these steps: 2.100e-09. The Lean program gives the same bits at step 1000.")
+print("proved for every one of these steps: 2.100e-09. ")
+print(f"The compiled Lean program gave the same 1024 bit patterns at all {len(lean_steps)} steps where it was run, 931, 976 and 1000 among them.")
+print("The scheme itself is exact for this wave, so this shows rounding only. Phase 9b measures waves with a method error.")
