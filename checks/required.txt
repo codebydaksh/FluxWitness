@@ -1,0 +1,94 @@
+# Public results that must stay checked. Kept by hand, apart from the audit files and the replay script.
+# audit <file> <theorem>   must be in that audit file.      nanoda <theorem>   must be checked by checks/replay.sh.
+audit Phase9bAudit.lean FluxWitnessP9b.cheb_two
+audit Phase9bAudit.lean FluxWitnessP9b.leapfrog_stable
+audit Phase9bAudit.lean FluxWitnessP9b.leapfrog_error
+audit Phase9bAudit.lean FluxWitnessP9b.respond_weights
+audit Phase9bAudit.lean FluxWitnessP9b.cross_tame
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_square
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_nonneg
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_negative
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_layers
+audit Phase9bAudit.lean FluxWitnessP9b.front_negative
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_negative_ratio
+audit Phase9bAudit.lean FluxWitnessP9b.planePush_negative_near
+audit Phase9bAudit.lean FluxWitnessP9b.spacePush_negative
+audit Phase9bAudit.lean FluxWitnessP9b.gridPush_layers
+audit Phase9bAudit.lean FluxWitnessP9b.gridPush_negative
+audit Phase9bAudit.lean FluxWitnessP9b.gridPush_plane
+audit Phase9bAudit.lean FluxWitnessP9b.gridPush_two
+audit Phase9bAudit.lean FluxWitnessP9b.membrane_core
+audit Phase9bAudit.lean FluxWitnessP9b.membrane_error
+audit Phase9bAudit.lean FluxWitnessP9b.standing_wave
+audit Phase9bAudit.lean FluxWitnessP9b.standing_solves
+audit Phase9bAudit.lean FluxWitnessP9b.stored_membrane_run
+audit Phase9bAudit.lean FluxWitnessP9b.second_scaled
+audit Phase9bAudit.lean FluxWitnessP9b.step_sharp
+audit Phase9bAudit.lean FluxWitnessP9b.start_sharp
+audit Phase9bAudit.lean FluxWitnessP9b.string_tame
+audit Phase9bAudit.lean FluxWitnessP9b.wave_error_sharp
+audit Phase9bAudit.lean FluxWitnessP9b.boldo_shift
+audit Phase9bAudit.lean FluxWitnessP9b.boldo_lemma_two
+audit Phase9bAudit.lean FluxWitnessP9b.line_from_plane
+audit Phase9cAudit.lean FluxWitnessP9c.negative_infinitely_often
+audit Phase9cAudit.lean FluxWitnessP9c.nonneg_iff
+audit Phase9cAudit.lean FluxWitnessP9c.eventually_nonneg_iff
+audit Phase9cAudit.lean FluxWitnessP9c.plane_iff
+audit Phase9cAudit.lean FluxWitnessP9c.bad_negative
+audit Phase9cAudit.lean FluxWitnessP9c.good_nonneg
+audit Phase9cAudit.lean FluxWitnessP9c.total_cos
+audit Phase9cAudit.lean FluxWitnessP9c.near_nonneg
+audit Phase9cAudit.lean FluxWitnessP9c.sums_close
+audit Phase9cAudit.lean FluxWitnessP9c.cone
+audit Phase9cAudit.lean FluxWitnessP9c.saddle
+audit Phase9cAudit.lean FluxWitnessP9c.core_integral
+audit Phase9cAudit.lean FluxWitnessP9c.creation_rate
+audit Phase9cAudit.lean FluxWitnessP9c.run_size
+nanoda FluxWitnessP2.stored_run_error
+nanoda FluxWitnessP4.series_run_error
+nanoda FluxWitnessP4.smooth_error
+nanoda FluxWitnessP5.scheme_converges
+nanoda FluxWitnessP5.program_second_order
+nanoda FluxWitnessP5.program_smooth
+nanoda FluxWitnessP6.heat_rounding_again
+nanoda FluxWitnessP6.transport_error
+nanoda FluxWitnessP6.moved_unique
+nanoda FluxWitnessP7.rounding_bound
+nanoda FluxWitnessP7.line_error
+nanoda FluxWitnessP7.plane_error
+nanoda FluxWitnessP7.burgers_error
+nanoda FluxWitnessP8.heat_unique
+nanoda FluxWitnessP8.heat_exists
+nanoda FluxWitnessP8.scheme_fixed_time
+nanoda FluxWitnessP8.program_fixed_time
+nanoda FluxWitnessP8.stored_run_any
+nanoda FluxWitnessP8.series_run_any
+nanoda FluxWitnessP9.fundamental_nonneg
+nanoda FluxWitnessP9.wave_stable
+nanoda FluxWitnessP9.wave_unique
+nanoda FluxWitnessP9.wave_error
+nanoda FluxWitnessP9.cheb_weights
+nanoda FluxWitnessP9.string_stable
+nanoda FluxWitnessP9.wave_exists
+nanoda FluxWitnessP9.sine_string
+nanoda FluxWitnessP9b.planePush_square
+nanoda FluxWitnessP9b.planePush_nonneg
+nanoda FluxWitnessP9b.stored_membrane_run
+nanoda FluxWitnessP9b.planePush_layers
+nanoda FluxWitnessP9b.planePush_negative_near
+nanoda FluxWitnessP9b.planePush_negative_ratio
+nanoda FluxWitnessP9b.spacePush_negative
+nanoda FluxWitnessP9b.gridPush_negative
+nanoda FluxWitnessP9b.gridPush_two
+nanoda FluxWitnessP9b.leapfrog_error
+nanoda FluxWitnessP9b.membrane_error
+nanoda FluxWitnessP9b.standing_wave
+nanoda FluxWitnessP9b.wave_error_sharp
+nanoda FluxWitnessP9b.boldo_lemma_two
+nanoda FluxWitnessP9b.line_from_plane
+nanoda FluxWitnessP9c.negative_infinitely_often
+nanoda FluxWitnessP9c.nonneg_iff
+nanoda FluxWitnessP9c.eventually_nonneg_iff
+nanoda FluxWitnessP9c.plane_iff
+nanoda FluxWitnessP9c.creation_rate
+nanoda FluxWitnessP9c.run_size

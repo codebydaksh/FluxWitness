@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 9b proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 to 9c proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -181,15 +181,31 @@ jobs:
         run: |
           set -o pipefail
           lake env lean Phase9bAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-axioms.log"
-          test "$(grep -c '^#print axioms' Phase9bAudit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9b-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9b-axioms.log"; then exit 1; fi
+          python3 ../checks/axioms.py --self-test
+          python3 ../checks/axioms.py Phase9bAudit.lean "$GITHUB_WORKSPACE/phase9b-axioms.log"
       - name: Phase 9b, exact checks and measured errors against the bounds
         working-directory: phase9b
         run: |
           lake build runmembrane @fluxwitness_phase9/runwave
           python3 check_positivity.py
           python3 measure_membrane.py
+      - name: Phase 9c, build
+        working-directory: phase9c
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9c-build.log"
+      - name: Phase 9c, axiom audit
+        working-directory: phase9c
+        run: |
+          set -o pipefail
+          lake env lean Phase9cAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9c-axioms.log"
+          python3 ../checks/axioms.py --self-test
+          python3 ../checks/axioms.py Phase9cAudit.lean "$GITHUB_WORKSPACE/phase9c-axioms.log"
+      - name: Phase 9c, exact test of the classification and the certified run
+        working-directory: phase9c
+        run: |
+          python3 check_classification.py
+          python3 measure_certified.py
       - name: Independent checks, leanchecker and nanoda
         run: |
           set -o pipefail
