@@ -28,7 +28,7 @@ error, the gap between stored and intended parameters, and the rounding term `13
 
 - The *program* has no convergence theorem. Finer grids need more steps, so the rounding term grows like `n²`. In
   fixed precision the bound is smallest on some finite grid.
-- First order is proved for general `C²` profiles, uniformly in time. Second order at a fixed time is expected and measured, but not proved.
+- First order is proved for general `C²` profiles, uniformly in time. Second order at a fixed time is proved in Phase 8.
 
 ## Measured
 
@@ -58,9 +58,9 @@ cd ..
 bash checks/replay.sh
 ```
 
-`checks/replay.sh` builds Phases 2 to 5, then runs `leanchecker` on every proof module of Phases 2 to 5 and `nanoda` on the main theorems. It needs about 7 GB of
+`checks/replay.sh` builds Phases 2 to 8, then runs `leanchecker` on every proof module of these phases and `nanoda` on the main theorems. It needs about 7 GB of
 memory. A recorded run is in `checks/replay-log.txt`.
 
-The hashes identify the exported files of one build. In the first run on GitHub, five of the six hashes were the same as in the recorded
-log. The one for `stored_run_error` was different, with the same number of declarations and no errors. The cause is not known.
+The hashes identify the exported files of one build. On GitHub 16 of the 19 hashes were the same as in the recorded log.
+The other three (`stored_run_error`, `transport_error`, `stored_run_any`) were different, with the same number of declarations and no errors. The cause is not known.
 So compare the check results, not only the hashes.
