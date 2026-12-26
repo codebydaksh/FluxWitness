@@ -8,6 +8,8 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 **Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
 
+**Phase 7 result.** A rounding calculator: Lean reads a formula from a program and computes a proved bound for its rounding error. With it, total error theorems for three more solvers: diffusion, transport and cooling with variable coefficients, heat in two dimensions, and Burgers' equation while its solution is smooth. See [phase7/README.md](phase7/README.md).
+
 **Phase 6 result.** One total error theorem that does not depend on the equation, used on a second equation: a solver for the transport equation, with its total error proved for every smooth periodic profile. See [phase6/README.md](phase6/README.md).
 
 **Phase 5 result.** Explicit error rates for the program, and a proof that the scheme **converges** in exact arithmetic for every twice continuously differentiable starting profile, uniformly in time. See [phase5/README.md](phase5/README.md). All main theorems can be rechecked with a second proof checker: `bash checks/replay.sh`.
@@ -37,6 +39,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `phase4/` | The error theorem for any smooth starting profile |
 | `phase5/` | Explicit rates, and convergence of the scheme |
 | `phase6/` | The error theorem for any equation, and the transport equation |
+| `phase7/` | The rounding calculator, and solvers for three more families of equations |
 | `checks/` | Independent proof checks: script and recorded log |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |
