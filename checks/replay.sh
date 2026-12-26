@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Independent checks of the main theorems. All tools come with the Lean 4.35.0 toolchain.
+#   leanchecker  replays every proof module with Lean's kernel
+#   leanexport   writes a theorem and everything it depends on to a text file
+#   nanoda_bin   checks that file with a separate kernel written in Rust, and allows only the three standard axioms
+# Needs about 7 GB of memory. Usage, after `lake exe cache get` in rc2/lean:   bash checks/replay.sh
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
+ulimit -s unlimited || true
+for dir in phase2 phase3 phase4 phase5; do (cd "$root/$dir" && lake build | tail -1); done
+cd "$root/phase5"
+echo "lean:   $(lean --version)"
+echo "nanoda: $(lake env nanoda_bin --help | head -1)"
+echo
+echo "== leanchecker"
+for dir in phase2 phase3 phase4 phase5; do
+  for file in "$root/$dir"/*.lean; do
+    m="$(basename "$file" .lean)"
+    case "$m" in lakefile|RunGiven|*Audit) continue ;; esac
+    (cd "$root/$dir" && lake env leanchecker "$m") && echo "ok  $dir/$m"
+  done
+done
+echo
+echo "== nanoda"
+check() {  # module theorem
+  lake env leanexport "$1" -- "$2" > "$tmp/export.ndjson"
+  cat > "$tmp/config.json" <<J
+{"export_file_path":"$tmp/export.ndjson","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"nat_extension":true,"string_extension":true,"pp_declars":["$2"],"pp_to_stdout":true,"print_success_message":true}
+J
+  echo "$2"
+  echo "  export sha256 $(sha256sum "$tmp/export.ndjson" | cut -d' ' -f1)"
+  lake env nanoda_bin "$tmp/config.json" | grep Checked | sed 's/^/  /'
+}
+check SolverRun     FluxWitnessP2.stored_run_error
+check SeriesRun     FluxWitnessP4.series_run_error
+check SmoothProfile FluxWitnessP4.smooth_error
+check SchemeRate    FluxWitnessP5.scheme_converges
+check ProgramRate   FluxWitnessP5.program_second_order
+check ProgramRate   FluxWitnessP5.program_smooth
+echo
+echo "all checks passed"

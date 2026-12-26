@@ -46,8 +46,8 @@ def exp(x):
         s = fix(s * s)
     return s
 
-def measure(n, a, d, L, T, start=None):
-    """a: list of (wave number, coefficient)"""
+def measure(n, a, d, L, T, start=None, tail=0):
+    """a: list of (wave number, coefficient). tail: bound for the sum of |a_m| over all waves left out of a."""
     dx = L / n; q = dx * dx
     K = math.ceil(T / (0.4 * q / (2.0 * d)))
     dt = T / K
@@ -75,9 +75,10 @@ def measure(n, a, d, L, T, start=None):
         c = {m: ctab[m * (2*i + 1) % (4 * n)] for m, _ in a}
         start_err = max(start_err, abs(u[i] - sum(F(x) * c[m] for m, x in a)))
         end_err = max(end_err, abs(out[i] - sum(F(x) * heat[m] * c[m] for m, x in a)))
+    start_err, end_err = start_err + tail, end_err + tail
     A = max(map(abs, u))
     rounding = 13 * K * A / 2**53
-    new = start_err + sum(abs(F(x)) * abs(scheme(m) - heat[m]) for m, x in a) + rounding
+    new = start_err + sum(abs(F(x)) * abs(scheme(m) - heat[m]) for m, x in a) + tail + rounding
     effD, h = fd * (FL/n)**2 / fq, FL / n
     rate = lambda k: effD*h**2*k**4/12 + effD**2*h**2*k**6/12*ft + effD**3*k**6/6*ft**2
     old = start_err + sum(abs(F(x)) * (rate(k[m]) * K * ft + k[m]**2 * abs(effD*K*ft - D*FT)) for m, x in a) + rounding
@@ -85,18 +86,18 @@ def measure(n, a, d, L, T, start=None):
     return K, float(end_err), float(new), float(old)
 
 def main():
-    print(f"{'run':<26} {'cells':>5} {'steps':>5} {'measured':>10} {'Phase 4':>10} {'Phase 3':>10}  measured/Phase 4")
-    def show(name, n, a, d, L, T, start=None):
-        K, e, b, old = measure(n, a, d, L, T, start)
-        print(f"{name:<26} {n:>5} {K:>5} {e:>10.3e} {b:>10.3e} {old:>10.3e}  {100*e/b:.0f}%", flush=True)
+    print(f"{'run':<28} {'cells':>5} {'steps':>5} {'measured':>10} {'Phase 4':>10} {'Phase 3':>10}  measured/Phase 4")
+    def show(name, n, a, d, L, T, start=None, tail=0):
+        K, e, b, old = measure(n, a, d, L, T, start, tail)
+        print(f"{name:<28} {n:>5} {K:>5} {e:>10.3e} {b:>10.3e} {old:>10.3e}  {100*e/b:.0f}%", flush=True)
     def stored(path, name):
         text = path.read_text(encoding="utf8")
         v = [int(x) for x in re.search(name + r" : Array UInt64 := #\[(.*?)\]", text, re.S).group(1).split(",")]
         assert len(v) == 400
         return v
-    show("infinite series, stored", 400, [(m, 0.5**m) for m in range(150)], 0.01, 6.0, 1.0, stored(here / "SeriesRun.lean", "seriesBits"))
+    show("infinite series, stored", 400, [(m, 0.5**m) for m in range(150)], 0.01, 6.0, 1.0, stored(here / "SeriesRun.lean", "seriesBits"), F(1, 2**149))
     show("four terms, stored", 400, [(m, 0.5**m) for m in range(4)], 0.01, 6.0, 1.0, stored(here.parent / "phase3" / "FourTermRun.lean", "fourTermBits"))
-    show("constant and wave 1", 400, [(0, 1.0), (1, 0.5)], 0.01, 6.0, 1.0)
+    show("constant and wave 1, stored", 400, [(0, 1.0), (1, 0.5)], 0.01, 6.0, 1.0, stored(here.parent / "phase2" / "HeatSolver.lean", "def start"))
     rnd = random.Random(1)
     for n, waves, d, L, T in [(50, 3, 0.3, 2.0, 0.05), (100, 10, 0.01, 1.0, 0.5), (200, 20, 0.01, 6.0, 1.0), (300, 5, 1.7, 0.5, 0.002)]:
         a = [(m, rnd.uniform(-1, 1)) for m in rnd.sample(range(0, 2 * waves), waves)]
