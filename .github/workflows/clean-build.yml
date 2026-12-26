@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 8 proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 to 9 proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -153,6 +153,24 @@ jobs:
         run: |
           gcc -O3 measure_fixed_time.c -o "$RUNNER_TEMP/measure_fixed_time" -lm
           "$RUNNER_TEMP/measure_fixed_time"
+      - name: Phase 9, build
+        working-directory: phase9
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9-build.log"
+      - name: Phase 9, axiom audit
+        working-directory: phase9
+        run: |
+          set -o pipefail
+          lake env lean Phase9Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9-axioms.log"
+          test "$(grep -c '^#print axioms' Phase9Audit.lean)" -eq \
+            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9-axioms.log")"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9-axioms.log"; then exit 1; fi
+      - name: Phase 9, measured errors against the bounds
+        working-directory: phase9
+        run: |
+          lake build runwave
+          python3 measure_wave.py
       - name: Independent checks, leanchecker and nanoda
         run: |
           set -o pipefail

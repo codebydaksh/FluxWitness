@@ -8,16 +8,16 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8; do (cd "$root/$dir" && lake build | tail -1); done
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9; do (cd "$root/$dir" && lake build | tail -1); done
 cd "$root/phase7"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
 echo
 echo "== leanchecker"
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8; do
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9; do
   for file in "$root/$dir"/*.lean; do
     m="$(basename "$file" .lean)"
-    case "$m" in lakefile|RunGiven|RunTransport|RunEquations|*Audit) continue ;; esac
+    case "$m" in lakefile|RunGiven|RunTransport|RunEquations|RunWave|*Audit) continue ;; esac
     (cd "$root/$dir" && lake env leanchecker "$m") && echo "ok  $dir/$m"
   done
 done
@@ -52,5 +52,10 @@ check FixedTime     FluxWitnessP8.scheme_fixed_time
 check FixedTime     FluxWitnessP8.program_fixed_time
 check BenchmarkUnique FluxWitnessP8.stored_run_any
 check BenchmarkUnique FluxWitnessP8.series_run_any
+cd "$root/phase9"
+check WaveKernel    FluxWitnessP9.fundamental_nonneg
+check WaveKernel    FluxWitnessP9.wave_stable
+check WaveExact     FluxWitnessP9.wave_unique
+check WaveError     FluxWitnessP9.wave_error
 echo
 echo "all checks passed"
