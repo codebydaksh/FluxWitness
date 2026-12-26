@@ -1,0 +1,55 @@
+lean:   Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+nanoda: nanoda_bin 0.4.19
+
+== leanchecker
+ok  phase2/ExactSolution
+ok  phase2/FloatBridge
+ok  phase2/HeatSolver
+ok  phase2/SolverRun
+ok  phase2/StartingValues
+ok  phase2/StepAgreement
+ok  phase3/Benchmark400
+ok  phase3/BenchmarkWaves
+ok  phase3/EulerRounding
+ok  phase3/FourTermRun
+ok  phase3/GeneralBound
+ok  phase3/GeneralRun
+ok  phase3/GeneralSolver
+ok  phase3/RunGrid
+ok  phase3/StepRounding
+ok  phase3/WaveSolution
+ok  phase3/Waves
+ok  phase3/WavesBound
+ok  phase3/WideBridge
+ok  phase4/CosineSeries
+ok  phase4/GainBounds
+ok  phase4/SeriesBound
+ok  phase4/SeriesRun
+ok  phase4/SmoothProfile
+ok  phase4/WaveGain
+ok  phase5/ProgramRate
+ok  phase5/SchemeRate
+ok  phase5/SumRate
+ok  phase5/WaveRate
+
+== nanoda
+FluxWitnessP2.stored_run_error
+  export sha256 c97f58a33077b675069c53e858af0dbc038e5d95c609d2ae1e30a363ed696a90
+  Checked 36134 declarations with no errors
+FluxWitnessP4.series_run_error
+  export sha256 d9bc48157ebb5b8cff56d78647a053d10b60d4f3415a32eb212acbbe606de69e
+  Checked 33124 declarations with no errors
+FluxWitnessP4.smooth_error
+  export sha256 d03849ad126d5cb13a2179baee4bd8dd87e96c9281a12d1d99cfaffa0bb92e67
+  Checked 50726 declarations with no errors
+FluxWitnessP5.scheme_converges
+  export sha256 0860c33921b8a4269a1b062d9fcfd0788a5452333ad24aefcfa81d61814ad216
+  Checked 47185 declarations with no errors
+FluxWitnessP5.program_second_order
+  export sha256 6aa182f3c75ef2da6226a1daef3c61c6c0ad9fecdb6f8abfec064b1cba05cb1e
+  Checked 32740 declarations with no errors
+FluxWitnessP5.program_smooth
+  export sha256 ddcc4583f2865d230d5676f918ea79a2f320d14852069937d1853cabbaf9b89f
+  Checked 51170 declarations with no errors
+
+all checks passed
