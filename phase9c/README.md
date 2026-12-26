@@ -62,7 +62,7 @@ theorem of this folder does not say where the negative values are.
 
 ## Limits
 
-- The infinite grid only. Walls reflect a push upside down, so they give negative values in every case.
+- The infinite grid only. Fixed walls reflect a push upside down, so negative values can appear there in the good cases too.
 - Constant weights and stable timesteps.
 - A negative value does not mean that the scheme is unstable or inaccurate. It means that errors cannot be bounded by adding up a response that is never negative.
 - No statement about when the first negative value comes, or how large it is. `phase9b/FrontValues.lean` and `phase9b/Dimension.lean` give explicit places close to the
