@@ -91,3 +91,9 @@ check AztecDiamond   FluxWitnessP9c.creation_rate
 check RunSize        FluxWitnessP9c.run_size
 echo
 echo "all checks passed"
+# every theorem that required.txt asks for must have been checked above
+for name in $(sed -n 's/^nanoda //p' "$root/checks/required.txt"); do
+  case " $seen " in *" $name "*) ;; *) echo "required but not checked: $name" >&2; exit 1 ;; esac
+done
+echo
+echo "nanoda: $(echo $seen | wc -w) theorems checked, none of the required ones missing"
