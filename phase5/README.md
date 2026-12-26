@@ -58,5 +58,9 @@ cd ..
 bash checks/replay.sh
 ```
 
-`checks/replay.sh` runs `leanchecker` on every proof module of Phases 2 to 5 and `nanoda` on the main theorems. It needs about 7 GB of
+`checks/replay.sh` builds Phases 2 to 5, then runs `leanchecker` on every proof module of Phases 2 to 5 and `nanoda` on the main theorems. It needs about 7 GB of
 memory. A recorded run is in `checks/replay-log.txt`.
+
+The hashes identify the exported files of one build. In the first run on GitHub, five of the six hashes were the same as in the recorded
+log. The one for `stored_run_error` was different, with the same number of declarations and no errors. The cause is not known.
+So compare the check results, not only the hashes.

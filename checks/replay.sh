@@ -3,11 +3,12 @@
 #   leanchecker  replays every proof module with Lean's kernel
 #   leanexport   writes a theorem and everything it depends on to a text file
 #   nanoda_bin   checks that file with a separate kernel written in Rust, and allows only the three standard axioms
-# Needs about 7 GB of memory. Usage, after building phase5:   bash checks/replay.sh
+# Needs about 7 GB of memory. Usage, after `lake exe cache get` in rc2/lean:   bash checks/replay.sh
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
+for dir in phase2 phase3 phase4 phase5; do (cd "$root/$dir" && lake build | tail -1); done
 cd "$root/phase5"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
