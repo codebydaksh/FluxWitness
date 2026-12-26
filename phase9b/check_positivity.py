@@ -62,5 +62,7 @@ print("a + b   " + "".join(f"{str(s):>8}" for s in (F(1, 2), F(2, 5), F(3, 10), 
 for t in (F(1), F(99, 100), F(9, 10), F(3, 5), F(2, 5), F(1, 5)):
     row = [first_negative((t * s, t * (1 - s)), 14) for s in (F(1, 2), F(2, 5), F(3, 10), F(1, 5))]
     print(f"{str(t):<8}" + "".join(f"{'none' if r is None else r:>8}" for r in row))
-print("three dimensions, a = b = c = 1/3:", first_negative((F(1, 3),) * 3, 6))
+print("largest timestep, more dimensions")
+for w, K in (((F(1, 3),) * 3, 6), ((F(1, 2), F(1, 3), F(1, 6)), 10), ((F(3, 5), F(3, 10), F(1, 10)), 14), ((F(1, 4),) * 4, 6)):
+    print("  weights", ", ".join(map(str, w)) + ":", first_negative(w, K))
 print("one dimension, any a (0.1 to 1):", {first_negative((F(i, 10),), 14) for i in range(1, 11)})

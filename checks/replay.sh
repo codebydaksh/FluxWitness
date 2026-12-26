@@ -67,6 +67,7 @@ check PlaneKernel   FluxWitnessP9b.planePush_nonneg
 check FrontValues   FluxWitnessP9b.planePush_layers
 check FrontValues   FluxWitnessP9b.planePush_negative_near
 check PlaneKernel   FluxWitnessP9b.spacePush_negative
+check Dimension     FluxWitnessP9b.gridPush_negative
 check Leapfrog      FluxWitnessP9b.leapfrog_error
 check MembraneError FluxWitnessP9b.membrane_error
 check StandingWave  FluxWitnessP9b.standing_wave

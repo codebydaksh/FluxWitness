@@ -7,7 +7,8 @@ With `a = (c₁ dt / h₁)²` and `b = (c₂ dt / h₂)²` the scheme is stable 
 drops out, and one step is `u (k+2) = a (left + right) + b (down + up) - u k`.
 
 There the response to one push is never negative. Every value of it is a single square times a positive number.
-Just below the largest timestep this is false (`FrontValues.lean`), and in three dimensions it is false at `a = b = c = 1/3`. -/
+Just below the largest timestep this is false (`FrontValues.lean`), and from three dimensions on it is false
+at the largest timestep (`Dimension.lean`). -/
 
 set_option autoImplicit false
 

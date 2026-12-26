@@ -15,9 +15,9 @@ Push one point of an infinite grid once, and let the scheme run. Can a later val
 |---|---|
 | At the largest timestep, `a + b = 1` | **Never**, for every ratio `a : b`. `planePush_nonneg` |
 | Just below it | **Yes, for every ratio** `a : b`. `planePush_negative_near`, `planePush_negative_ratio` |
-| Three dimensions, `a = b = c = 1/3` | **Yes**, `-1/3` after two steps. `spacePush_negative` |
+| Three or more dimensions, at the largest timestep | **Yes, for every ratio** of the directions. `gridPush_negative` |
 
-In one dimension the answer is "never" for every stable timestep, and that was known before ([Phase 9](../phase9/README.md) lists the earlier proofs).
+So two dimensions are the borderline. In one dimension the answer is "never" for every stable timestep, and that was known before ([Phase 9](../phase9/README.md) lists the earlier proofs).
 
 **`planePush_square`** gives the values at `a + b = 1`. After `k = p + q` steps, the value at the point `(q - j, j - p)` is
 
@@ -32,6 +32,14 @@ After one step, for example, the four neighbours hold `a`, `a`, `b`, `b`. After 
 
 for its position `(p - 1, q - 1)`. If `a : b = p : q`, this holds for all `0 < 1 - a - b < 2 / (2(p+q) + 1)`.
 
+**`gridPush_layers`** is the same in `d` dimensions, for weights `a₁ … a_d`. At the largest timestep, `a₁ + … + a_d = 1`, the third layer is negative exactly when
+
+    a₁²/p₁ + … + a_d²/p_d < 1/(p₁ + … + p_d - d + 2)
+
+The left side is at least `1/(p₁ + … + p_d)`, with equality when the weights are in the ratio of the `p`. So `d = 2` is the case where the two sides can only
+be equal, and from `d = 3` on the inequality can be met. In three dimensions the wave equation itself never answers a push with a negative value. The
+scheme does.
+
 **`line_from_plane`**: adding up the two-dimensional values along one direction gives the one-dimensional values, for every timestep. So the known
 one-dimensional fact follows from the two-dimensional one.
 
@@ -42,7 +50,8 @@ points**. The usual energy argument bounds an average, and in two dimensions the
 
 ### Is it new?
 
-We found no earlier statement of this fact for the two-dimensional scheme. We searched for the stability of this scheme in the largest-value norm, for its
+We found no earlier statement of this fact for the two-dimensional scheme, nor of the failures below it and in higher dimensions. We searched for the
+stability of this scheme in the largest-value norm, for its
 response to one push, and for expansions of Chebyshev polynomials of `a cos θ + b cos φ`. The search is not a proof that none exists.
 
 - The squares themselves are classical: they are squared entries of rotation matrices, known from Krawtchouk polynomials and from quantum
@@ -127,8 +136,9 @@ the theorems cover the region close to `a + b = 1`, and equal `a = b` between 3/
 |---|---|
 | `TwoAngles.lean` | The algebra behind the squares |
 | `Leapfrog.lean` | Stability and total error for any scheme of this kind |
-| `PlaneKernel.lean` | The squares, no negative values at `a + b = 1`, and the case of three dimensions |
+| `PlaneKernel.lean` | The squares, and no negative values at `a + b = 1` |
 | `FrontValues.lean` | The three outermost layers, and negative values just below `a + b = 1` |
+| `Dimension.lean` | Any number of dimensions |
 | `MembraneSolver.lean` | The program |
 | `MembraneError.lean` | Rounding, method error, and the main theorem |
 | `StandingWave.lean`, `MembraneRun.lean` | A solution that meets the conditions, and the run with no conditions |

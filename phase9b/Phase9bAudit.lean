@@ -1,5 +1,6 @@
 import EarlierWork
 import FrontValues
+import Dimension
 import MembraneRun
 import StandingWave
 import SharpString
@@ -16,6 +17,10 @@ open FluxWitnessP7 FluxWitnessP9b
 #check @planePush_negative_ratio
 #check @planePush_negative_near
 #check @spacePush_negative
+#print gridPush
+#check @gridPush_layers
+#check @gridPush_negative
+#check @gridPush_two
 #check @cross_tame
 #check @leapfrog_error
 #print MembraneSolution
@@ -38,6 +43,10 @@ open FluxWitnessP7 FluxWitnessP9b
 #print axioms FluxWitnessP9b.planePush_negative_ratio
 #print axioms FluxWitnessP9b.planePush_negative_near
 #print axioms FluxWitnessP9b.spacePush_negative
+#print axioms FluxWitnessP9b.gridPush_layers
+#print axioms FluxWitnessP9b.gridPush_negative
+#print axioms FluxWitnessP9b.gridPush_plane
+#print axioms FluxWitnessP9b.gridPush_two
 #print axioms FluxWitnessP9b.membrane_core
 #print axioms FluxWitnessP9b.membrane_error
 #print axioms FluxWitnessP9b.standing_wave

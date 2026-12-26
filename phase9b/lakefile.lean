@@ -8,5 +8,5 @@ require fluxwitness_phase9 from "../phase9"
 lean_exe runmembrane where
   root := `RunMembrane
 @[default_target] lean_lib FluxWitnessPhase9b where
-  roots := #[`TwoAngles, `Leapfrog, `PlaneKernel, `FrontValues, `MembraneSolver, `MembraneError, `MembraneRun, `StandingWave, `SharpString,
+  roots := #[`TwoAngles, `Leapfrog, `PlaneKernel, `FrontValues, `Dimension, `MembraneSolver, `MembraneError, `MembraneRun, `StandingWave, `SharpString,
     `EarlierWork, `Phase9bAudit]
