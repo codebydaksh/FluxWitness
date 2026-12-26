@@ -15,7 +15,7 @@ ok  phase3/FourTermRun
 ok  phase3/GeneralBound
 ok  phase3/GeneralRun
 ok  phase3/GeneralSolver
-ok  phase3/RunGrid
+uncaught exception: Could not find any oleans for: RunGrid
 ok  phase3/StepRounding
 ok  phase3/WaveSolution
 ok  phase3/Waves
@@ -31,6 +31,26 @@ ok  phase5/ProgramRate
 ok  phase5/SchemeRate
 ok  phase5/SumRate
 ok  phase5/WaveRate
+ok  phase6/ErrorCore
+ok  phase6/HeatFromCore
+ok  phase6/TransportError
+ok  phase6/TransportExact
+ok  phase6/TransportRounding
+ok  phase6/TransportSolver
+ok  phase7/Burgers
+ok  phase7/EquationSolvers
+ok  phase7/Examples
+ok  phase7/Formula
+ok  phase7/LineEquation
+ok  phase7/NearCore
+ok  phase7/PlaneHeat
+ok  phase7/ReadFormula
+ok  phase7/Taylor
+ok  phase8/BenchmarkUnique
+ok  phase8/FixedTime
+ok  phase8/FixedTimeSum
+ok  phase8/HeatUnique
+ok  phase8/WaveDecay
 
 == nanoda
 FluxWitnessP2.stored_run_error
@@ -51,5 +71,44 @@ FluxWitnessP5.program_second_order
 FluxWitnessP5.program_smooth
   export sha256 ddcc4583f2865d230d5676f918ea79a2f320d14852069937d1853cabbaf9b89f
   Checked 51170 declarations with no errors
+FluxWitnessP6.heat_rounding_again
+  export sha256 2583f62abf77ff81455b653ec80555b792627b782c17be6133809ca697c386c4
+  Checked 21837 declarations with no errors
+FluxWitnessP6.transport_error
+  export sha256 eb2c82e7b08dea080b209c20afe0559ad4761dcfd92708d5bcb577c1698f93f7
+  Checked 33714 declarations with no errors
+FluxWitnessP6.moved_unique
+  export sha256 2e34304f7c98ffe2cf628acff4bb4f31a6603b7adbba8622a59d843875e0cbd7
+  Checked 18598 declarations with no errors
+FluxWitnessP7.rounding_bound
+  export sha256 afd197ddd7732932ecf78b73e52716a0543de403872896322c1fb4ec3a59f430
+  Checked 21713 declarations with no errors
+FluxWitnessP7.line_error
+  export sha256 3611e42220f368a0751f3b73f789f97c4ce48a35e7dcb1a712d6a8d9ff19b1a3
+  Checked 25332 declarations with no errors
+FluxWitnessP7.plane_error
+  export sha256 c5b135ea10ba31c6d0174ec1dc6deebf1765f71166f2e899347bcebf1e47d78e
+  Checked 25320 declarations with no errors
+FluxWitnessP7.burgers_error
+  export sha256 7aa857f670d3e18f909a2c8b7323584777efb6f1bf94e20dddd4e3f74ba67c1c
+  Checked 25707 declarations with no errors
+FluxWitnessP8.heat_unique
+  export sha256 76ca25e3dc361e0753869047326d0956a219b8f30763352e9de5ecb55210263e
+  Checked 19277 declarations with no errors
+FluxWitnessP8.heat_exists
+  export sha256 1f02989f295993c5cb2d8f26b097fcc0930ff42b4be9123491a6dd801a80a3ee
+  Checked 47051 declarations with no errors
+FluxWitnessP8.scheme_fixed_time
+  export sha256 6c445b1503358b10b74fdc48d663a56c50f8413f17cb58c051e049e6819a89f6
+  Checked 48370 declarations with no errors
+FluxWitnessP8.program_fixed_time
+  export sha256 9ee969e6498f3f1e68e505f11cc71e72fb72f0307cb6479c7d3d2bf514392701
+  Checked 52310 declarations with no errors
+FluxWitnessP8.stored_run_any
+  export sha256 6a859ba02699c4426377deda1087649a0f51a852e5e0304857f61b3f7f68cbd0
+  Checked 36370 declarations with no errors
+FluxWitnessP8.series_run_any
+  export sha256 b0a398cfe04c89f1ea6539d068bdca34ea3b2443b0219ca47aff4080b01d467f
+  Checked 33880 declarations with no errors
 
 all checks passed
