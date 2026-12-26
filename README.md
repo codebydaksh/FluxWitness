@@ -8,7 +8,9 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 **Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
 
-**Phase 9b result.** The wave equation in **two dimensions**. On an infinite grid, at the largest stable timestep, the usual five-point scheme never answers a push with a negative value: every value is a square times a positive number. Just below that timestep this fails, and in three or more dimensions it fails also at the largest timestep, in both cases for every ratio of the directions. It gives a total error theorem, in the largest error over all points, for a floating-point solver. We found no earlier statement of this for the two-dimensional scheme. See [phase9b/README.md](phase9b/README.md).
+**Phase 9c result.** The complete answer to a question about the standard wave scheme, in **every number of dimensions**: when is its response to one push never negative? For stable timesteps, exactly when at most one direction is active, or exactly two are and the timestep is the largest one. In every other case it turns negative at infinitely many times. We found no earlier statement of the negative half. See [phase9c/README.md](phase9c/README.md).
+
+**Phase 9b result.** The wave equation in **two dimensions**. On an infinite grid, at the largest stable timestep, the usual five-point scheme never answers a push with a negative value: every value is a square times a positive number. Just below that timestep this fails, and in three or more dimensions it fails also at the largest timestep, in both cases for every ratio of the directions. It gives a total error theorem, in the largest error over all points, for a floating-point solver. The positive half was known: it is the creation rate of random domino tilings of the Aztec diamond. See [phase9b/README.md](phase9b/README.md).
 
 **Phase 9 result.** The wave equation: total error of a floating-point solver for a vibrating string, second order, in the largest error over all points. It rests on a machine-checked proof that, on an infinite line, the scheme never answers a push with a negative value. That fact was known, but the earlier Coq verification of this scheme had to leave it as an axiom. See [phase9/README.md](phase9/README.md).
 
@@ -49,6 +51,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `phase8/` | Heat equation: uniqueness of the solution, and second order at a fixed time |
 | `phase9/` | The wave equation: a string with fixed ends |
 | `phase9b/` | The wave equation in two dimensions, and a sharper bound for the string |
+| `phase9c/` | The complete classification of nonnegative responses, in every dimension |
 | `checks/` | Independent proof checks: script and recorded log |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |

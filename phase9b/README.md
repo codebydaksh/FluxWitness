@@ -7,7 +7,7 @@ A solver for a vibrating sheet, `u_tt = c₁² u_xx + c₂² u_yy`, on a periodi
 `w e s n` are the four neighbours now, `p` is the same point one step earlier. `r` and `q` are the stored values of
 `a = (c₁ dt / h₁)²` and `b = (c₂ dt / h₂)²`. The scheme is stable for `a + b ≤ 1`, and the largest stable timestep is `a + b = 1`.
 
-## The new fact
+## When is the response to one push never negative?
 
 Push one point of an infinite grid once, and let the scheme run. Can a later value be negative?
 
@@ -37,8 +37,8 @@ for its position `(p - 1, q - 1)`. If `a : b = p : q`, this holds for all `0 < 1
     a₁²/p₁ + … + a_d²/p_d < 1/(p₁ + … + p_d - d + 2)
 
 The left side is at least `1/(p₁ + … + p_d)`, with equality when the weights are in the ratio of the `p`. So `d = 2` is the case where the two sides can only
-be equal, and from `d = 3` on the inequality can be met. In three dimensions the wave equation itself never answers a push with a negative value. The
-scheme does.
+be equal, and from `d = 3` on the inequality can be met. In three dimensions the wave equation itself, in free space, answers a push
+(a starting velocity at one point) with a measure that is never negative. The scheme does not.
 
 **`line_from_plane`**: adding up the two-dimensional values along one direction gives the one-dimensional values, for every timestep. So the known
 one-dimensional fact follows from the two-dimensional one.
@@ -50,17 +50,23 @@ points**. The usual energy argument bounds an average, and in two dimensions the
 
 ### Is it new?
 
-We found no earlier statement of this fact for the two-dimensional scheme, nor of the failures below it and in higher dimensions. We searched for the
-stability of this scheme in the largest-value norm, for its
-response to one push, and for expansions of Chebyshev polynomials of `a cos θ + b cos φ`. The search is not a proof that none exists.
+**The positive half is not new.** An earlier version of this file said that we had found no earlier statement. That was wrong.
 
-- The squares themselves are classical: they are squared entries of rotation matrices, known from Krawtchouk polynomials and from quantum
-  mechanics. The identity may be known there in other words.
-- In electromagnetics, closed forms for the response of such schemes are known, for example
-  [Jeng 2011](https://ieeexplore.ieee.org/document/5704557/) in three dimensions. We could read only its abstract and papers that use it. The
-  form given there is a sum with changing signs, and we found no statement about the sign of the result.
+- At `a + b = 1` the values are the **creation rates of random domino tilings of the Aztec diamond**, which are probabilities.
+  [Cohn, Elkies and Propp](https://arxiv.org/abs/math/0008243) (1996) give the formula, for equal weights in Proposition 2 and for all weights in Proposition 23.
+  For equal weights they also write it as a positive number times a square, by the same factorial identity as here, and conclude that it is not negative.
+  They credit W. Jockusch with the remark that these numbers are a numerical approximation of the wave equation.
+- [Boutillier, Bouttier, Chapuy, Corteel and Ramassamy](https://arxiv.org/abs/1504.05176) (2017) give the generating function, equation (99). With
+  `a = 1/(1+λ)` and `b = λ/(1+λ)` it is the one of this scheme.
+- [Chelkak and Ramassamy](https://cml.centre-mersenne.org/item/10.5802/cml.94.pdf) (2021) state the discrete wave equation itself, for equal weights.
+- `creation_rate` in [Phase 9c](../phase9c/README.md) proves that both formulas agree.
 
-If you know an earlier source, please open an issue.
+**The question is old.** Friedrichs and Lewy asked it in the late 1920s for another discretization of the wave equation in two dimensions. Szegő proved the
+positivity they needed in 1933. [Scott and Sokal](https://arxiv.org/abs/1301.2449) (2014) tell this story and prove much more.
+
+**The negative half.** We found no earlier statement that positivity fails just below the largest timestep, or in three and more dimensions. Closed forms for the
+response are known in electromagnetics, for example [Jeng 2011](https://ieeexplore.ieee.org/document/5704557/), of which we could read only the abstract.
+[Phase 9c](../phase9c/README.md) completes this half. If you know an earlier source, please open an issue.
 
 ## Total error of the program
 
@@ -106,6 +112,9 @@ The bound of Phase 9 adds the errors made in space and in time. In the scheme th
 | Different speeds, `r = 1/4` | 48 × 64 | 64 | 7.895e-03 | 1.723e-01 | 4.6% |
 | Wave along the diagonal | 32 × 32 | 1000 | 2.554e-15 | 1.239e+02 | below 0.1% |
 
+The diagonal wave here starts from the exact values rounded once. The proof file rounds them in another way: 720 of its 1024 starting values differ
+in the last bits. `phase9c/measure_certified.py` measures the certified values themselves.
+
 | String | Cells | Steps | `c dt / h` | Measured | Phase 9 bound | New bound |
 |---|---|---|---|---|---|---|
 | One sine | 200 | 200 | 0.5 | 1.211e-05 | 3.171e-05 | 1.903e-05 |
@@ -118,7 +127,8 @@ The bound of Phase 9 adds the errors made in space and in time. In the scheme th
 
 `check_positivity.py` compares both closed forms with the scheme itself in exact fractions: 7791 and 220 values, all equal. It also looks for the first
 negative value below the largest timestep. It found one in every case it tried, down to `a + b = 1/5`. That is a test, not a proof:
-the theorems cover the region close to `a + b = 1`, and equal `a = b` between 3/10 and 1/2.
+the theorems of this folder cover the region close to `a + b = 1`, and equal `a = b` between 3/10 and 1/2. [Phase 9c](../phase9c/README.md)
+proves it for every `a + b < 1`.
 
 ## Limits
 
