@@ -8,6 +8,8 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 **Phase 2 result.** The solver is also written in Lean, and the bound is proved for that program with no hypotheses: running `solve` on the 400 stored starting values gives finite numbers within **7.05 × 10⁻⁹** of the exact solution at time 1. The proof uses only the standard axioms. See [phase2/README.md](phase2/README.md) for what is proved, measured and trusted. The C result above keeps its own conditions.
 
+**Phase 6 result.** One total error theorem that does not depend on the equation, used on a second equation: a solver for the transport equation, with its total error proved for every smooth periodic profile. See [phase6/README.md](phase6/README.md).
+
 **Phase 5 result.** Explicit error rates for the program, and a proof that the scheme **converges** in exact arithmetic for every twice continuously differentiable starting profile, uniformly in time. See [phase5/README.md](phase5/README.md). All main theorems can be rechecked with a second proof checker: `bash checks/replay.sh`.
 
 **Phase 4 result.** The error theorem now holds for **any twice continuously differentiable starting profile**, on any grid, with any stable timesteps. The method error of each wave is exact, so the bound is close to the measured error: within 8% in six of eight tests, and within a factor of two in the other two. One run with infinitely many waves is proved to within **2.13 × 10⁻⁶** with no hypotheses. See [phase4/README.md](phase4/README.md).
@@ -34,6 +36,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `phase3/` | The error theorem for any grid and any finite sum of cosine waves |
 | `phase4/` | The error theorem for any smooth starting profile |
 | `phase5/` | Explicit rates, and convergence of the scheme |
+| `phase6/` | The error theorem for any equation, and the transport equation |
 | `checks/` | Independent proof checks: script and recorded log |
 | `figures/` | Three publication figures and vector PDFs where available |
 | `publication-source/` | Figure generation script and source publication materials |

@@ -8,16 +8,16 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
-for dir in phase2 phase3 phase4 phase5; do (cd "$root/$dir" && lake build | tail -1); done
-cd "$root/phase5"
+for dir in phase2 phase3 phase4 phase5 phase6; do (cd "$root/$dir" && lake build | tail -1); done
+cd "$root/phase6"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
 echo
 echo "== leanchecker"
-for dir in phase2 phase3 phase4 phase5; do
+for dir in phase2 phase3 phase4 phase5 phase6; do
   for file in "$root/$dir"/*.lean; do
     m="$(basename "$file" .lean)"
-    case "$m" in lakefile|RunGiven|*Audit) continue ;; esac
+    case "$m" in lakefile|RunGiven|RunTransport|*Audit) continue ;; esac
     (cd "$root/$dir" && lake env leanchecker "$m") && echo "ok  $dir/$m"
   done
 done
@@ -38,5 +38,8 @@ check SmoothProfile FluxWitnessP4.smooth_error
 check SchemeRate    FluxWitnessP5.scheme_converges
 check ProgramRate   FluxWitnessP5.program_second_order
 check ProgramRate   FluxWitnessP5.program_smooth
+check HeatFromCore  FluxWitnessP6.heat_rounding_again
+check TransportError FluxWitnessP6.transport_error
+check TransportExact FluxWitnessP6.moved_unique
 echo
 echo "all checks passed"
