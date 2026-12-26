@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 9 proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 to 9b proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -171,6 +171,25 @@ jobs:
         run: |
           lake build runwave
           python3 measure_wave.py
+      - name: Phase 9b, build
+        working-directory: phase9b
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-build.log"
+      - name: Phase 9b, axiom audit
+        working-directory: phase9b
+        run: |
+          set -o pipefail
+          lake env lean Phase9bAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-axioms.log"
+          test "$(grep -c '^#print axioms' Phase9bAudit.lean)" -eq \
+            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9b-axioms.log")"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9b-axioms.log"; then exit 1; fi
+      - name: Phase 9b, exact checks and measured errors against the bounds
+        working-directory: phase9b
+        run: |
+          lake build runmembrane @fluxwitness_phase9/runwave
+          python3 check_positivity.py
+          python3 measure_membrane.py
       - name: Independent checks, leanchecker and nanoda
         run: |
           set -o pipefail

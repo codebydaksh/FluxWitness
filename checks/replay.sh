@@ -8,16 +8,16 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9; do (cd "$root/$dir" && lake build | tail -1); done
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b; do (cd "$root/$dir" && lake build | tail -1); done
 cd "$root/phase7"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
 echo
 echo "== leanchecker"
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9; do
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b; do
   for file in "$root/$dir"/*.lean; do
     m="$(basename "$file" .lean)"
-    case "$m" in lakefile|RunGiven|RunTransport|RunEquations|RunWave|*Audit) continue ;; esac
+    case "$m" in lakefile|RunGiven|RunTransport|RunEquations|RunWave|RunMembrane|*Audit) continue ;; esac
     (cd "$root/$dir" && lake env leanchecker "$m") && echo "ok  $dir/$m"
   done
 done
@@ -57,5 +57,22 @@ check WaveKernel    FluxWitnessP9.fundamental_nonneg
 check WaveKernel    FluxWitnessP9.wave_stable
 check WaveExact     FluxWitnessP9.wave_unique
 check WaveError     FluxWitnessP9.wave_error
+check SquareSum     FluxWitnessP9.cheb_weights
+check StringGrid    FluxWitnessP9.string_stable
+check WaveExact     FluxWitnessP9.wave_exists
+check StringExample FluxWitnessP9.sine_string
+cd "$root/phase9b"
+check PlaneKernel   FluxWitnessP9b.planePush_square
+check PlaneKernel   FluxWitnessP9b.planePush_nonneg
+check FrontValues   FluxWitnessP9b.planePush_layers
+check FrontValues   FluxWitnessP9b.planePush_negative_near
+check PlaneKernel   FluxWitnessP9b.spacePush_negative
+check Dimension     FluxWitnessP9b.gridPush_negative
+check Leapfrog      FluxWitnessP9b.leapfrog_error
+check MembraneError FluxWitnessP9b.membrane_error
+check StandingWave  FluxWitnessP9b.standing_wave
+check SharpString   FluxWitnessP9b.wave_error_sharp
+check EarlierWork   FluxWitnessP9b.boldo_lemma_two
+check EarlierWork   FluxWitnessP9b.line_from_plane
 echo
 echo "all checks passed"
