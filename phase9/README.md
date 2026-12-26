@@ -14,7 +14,7 @@ bounded fourth and third derivatives. Let `r` be any number from 0 to 1. After `
     E + 25 K (K+1) (A + E) / 2⁵³
 
 of `U`, at every point of the string. `A` bounds the solution. `E` contains the starting errors, the gap between stored and intended
-parameters, and the method error, which is second order in `h` and `dt`.
+parameters, and the method error, which is second order in `h` and `dt`. The timestep is the same for the whole run.
 
 The error is the **largest error over all points**, not an average. The largest stable timestep, `c dt = h`, is included.
 
@@ -26,6 +26,10 @@ pushed once, at one point, no later value is negative. Their proof of it, found 
 inequality of Askey and Gasper. They did not formalise it, and it stayed as an axiom in the Coq development.
 
 **`fundamental_nonneg`** is that fact, proved here in Lean with no added axioms, for every `a = (c dt / h)²` from 0 to 1.
+
+It is a fact about the **infinite line**, before any wave reaches an end. A string with fixed ends does give negative values, because its ends
+reflect a push upside down. The program is a string with fixed ends, and its stability is `string_stable`: the string is treated as an odd
+periodic wave on the infinite line.
 
 The proof does not use Jacobi polynomials. Write `c² = 1 - a`, `s² = a`.
 
@@ -39,7 +43,19 @@ The proof does not use Jacobi polynomials. Write `c² = 1 - a`, `s² = a`.
 `(K+1) E1 + K E0 + K (K+1)/2 · F`. The earlier proof used the energy for the method error, and this fact only for rounding. Here one theorem
 covers both.
 
-This is a short proof of a known fact. The link between such sums and addition theorems is classical. We found no earlier machine-checked proof.
+### Earlier proofs of this fact
+
+The fact is not new, and neither is a proof by squares.
+
+- [Ekhad and Zeilberger](https://arxiv.org/abs/math/9307209) (1993) prove the same positivity, with `c = 1 - a`, for their short version of
+  Weinstein's proof of the Bieberbach conjecture. Their proof also uses squares.
+- Koepf and Schmersau, *Weinstein's functions and the Askey-Gasper identity* (1997), prove it with an addition theorem.
+- [Grinshpan](https://www.math.drexel.edu/~tolya/cpfdwe_c.pdf), *A note on Chebyshev polynomials and finite difference wave equation* (2007),
+  states it for exactly this scheme, and proves it with an addition theorem.
+- Kauers and Pillwein's proof is the one given in the Coq papers above.
+
+What is added here is the machine-checked proof, and its use inside the error theorem of a floating-point program. We found no earlier
+machine-checked proof.
 
 ## The exact solution
 
@@ -49,7 +65,7 @@ This is a short proof of a known fact. The link between such sums and addition t
 - `sine_string`: a sine shape released at rest satisfies the conditions on the data. So the main theorem is not empty.
 
 `WaveSolution` asks for the equation on the whole line and at all times, forward and backward. A string on `[0, L]` is described by odd
-continuation of its data about both ends.
+continuation of its data about both ends. The continued data must be smooth on the whole line, which asks for more than smoothness on `[0, L]`.
 
 ## Measured against proved
 
@@ -65,12 +81,16 @@ continuation of its data about both ends.
 | 12 random waves | 800 | 1600 | 0.9 | 1.8 | 1.730e-06 | 1.460e-03 | 0.1% |
 | One sine, long run | 200 | 20000 | 0.8 | 80 | 4.326e-07 | 1.065 | below 0.1% |
 | Largest step | 100 | 1000 | 1 | 10 | 1.128e-15 | 8.117e-02 | below 0.1% |
+| Largest step, long run | 100 | 30000 | 1 | 300 | 1.238e-15 | 2137 | below 0.1% |
 
 Both the error and the bound fall by a factor of four when the cells are halved.
 
 **The bound is much weaker than for the heat equation.** It grows like the square of the time, because a push never dies out in a wave. In long
-runs it says nothing useful: in the row with 20,000 steps the bound is larger than the wave. For the largest step the scheme is exact, and the
-bound does not see this.
+runs it says nothing useful: in the row with 20,000 steps the bound is larger than the wave.
+
+At the largest step, `c dt = h`, every step after the first follows the exact solution. The first step is exact only for a string released at
+rest. With a starting velocity it has an error of third order in `h`. The bound above sees none of this.
+[Phase 9b](../phase9b/README.md) has a sharper bound that does.
 
 ## Files
 
