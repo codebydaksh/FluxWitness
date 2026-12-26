@@ -34,6 +34,9 @@ On this grid every cosine wave is an exact eigenvector of the scheme, including 
 (`wave_second_difference`, `evolve_wave`). So the method error of a wave is known exactly. Both factors lie
 between 0 and 1, so no wave contributes more than `|a_m|`.
 
+Waves that the grid cannot resolve are still wrong. Wave `m = 2n` looks constant on the grid, so its factor in the scheme
+is 1 while the true factor is close to 0. This aliasing is part of the bound.
+
 `factor_error` gives an explicit size: order `h²` and `dt²`, times at most `1/(D k²) + dt` in place of the
 whole time, plus the gap between stored and intended parameters.
 

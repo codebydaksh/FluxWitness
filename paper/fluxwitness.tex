@@ -20,13 +20,15 @@
 \begin{abstract}
 We prove, in Lean~4, a bound on the distance between the output of an executable floating-point program and
 the exact solution of the heat equation. The program solves the one-dimensional problem with reflecting ends
-by a second-order explicit scheme in binary64 arithmetic. The bound covers the starting values, the
+by an explicit scheme in binary64 arithmetic. The bound covers the starting values, the
 discretisation in space and time, and every rounding, and the theorem also shows that all outputs are finite. It holds
-for any number of cells, any diffusivity, any stable sequence of timesteps, and any twice continuously
+for any number of cells, any stable sequence of timesteps and any twice continuously
 differentiable starting profile. The method error is kept as an exact expression for each cosine
 wave, so the bound is close to the truth: in six of eight test runs the measured error is at least
-92\% of the bound. For two concrete runs on 400 cells the theorem has no hypotheses at all. The
-proofs use only Lean's three standard axioms and were rechecked by a second, independent proof checker.
+92\% of the bound. We also prove explicit rates. In exact arithmetic the scheme converges for every such
+profile, uniformly in time, in the diffusivity and in the choice of stable timesteps. For two concrete runs on 400 cells the
+theorem has no hypotheses at all. The proofs use only Lean's three standard axioms and were rechecked by a second,
+independent proof checker.
 \end{abstract}
 
 \section{Introduction}
@@ -36,20 +38,24 @@ differences, and the computer rounds each operation. Textbook analysis treats th
 out the second. A machine-checked proof about the program itself can treat both, and leaves no gap
 between the analysed formula and the code.
 
-This has been done before for one equation. Boldo and co-authors verified a C program for the
-one-dimensional wave equation in Coq and Frama-C, with method error and rounding error~\cite{boldo13,boldo14}. We
-do it for the heat equation in Lean~4, where the program, its semantics and the proof live in one
+The best-known example is by Boldo and co-authors, who verified a C program for the
+one-dimensional wave equation in Coq and Frama-C. They proved that the scheme converges and bounded the method error and the
+rounding error of the program~\cite{boldo13,boldo14}. We
+study the heat equation in Lean~4, where the program, its semantics and the proof live in one
 language. The solver is an ordinary Lean function on arrays of native \lean{Float} values. It compiles to
 machine code, and the theorems are about that same function.
 
 \paragraph{Contributions.}
 \begin{itemize}
-\item A total error bound for the program that holds for every grid, diffusivity, stable timestep sequence and
-  $C^2$ starting profile (Theorem~\ref{thm:main}).
+\item A total error bound for the program on every grid, for every stable timestep sequence and every
+  $C^2$ starting profile (Theorem~\ref{thm:main}). It is a statement about each finite run.
 \item Two runs for which the bound is a number and the theorem has no hypotheses
   (Theorem~\ref{thm:runs}).
-\item A method error that stays small for high waves. The scheme's effect on each cosine wave is
-  computed exactly, including at the ends, instead of being estimated by a Taylor remainder.
+\item Explicit rates, uniform in time, and convergence of the scheme in exact arithmetic
+  (Theorem~\ref{thm:rate}). They rest on one inequality for all waves:
+  the method error of wave $m$ is at most $\frac12(k_mh)^2$ (Proposition~\ref{prop:rate}).
+\item A method error that is exact for each wave. This avoids Taylor estimates that grow without limit
+  for high waves, and no wave contributes more than its own coefficient $\abs{a_m}$.
 \end{itemize}
 
 We found no earlier proof in Lean that bounds both the method error and the rounding error of an
@@ -91,7 +97,7 @@ For $K$ steps and final time $T$, define the factor of wave $m$ in the scheme an
 \end{equation}
 
 \begin{theorem}[\lean{smooth\_error}]\label{thm:main}
-Let $f:\R\to\R$ be twice continuously differentiable, $n\ge1$, $L>0$ and $DT\ge0$. Suppose
+Let $f:\R\to\R$ be twice continuously differentiable, $n\ge1$, $L>0$, $D>0$ and $T\ge0$. Suppose
 \begin{itemize}
 \item $d,q,\tau_j$ are finite, with $0\le d\le2^{200}$, $2^{-200}\le q\le2^{200}$, $0\le\tau_j\le2^{200}$;
 \item every step is stable: $2d\tau_j\le q$ for $j<K$;
@@ -105,11 +111,18 @@ Then after $K$ steps the program returns $n$ finite values $w_i$, and for every 
 \end{equation}
 \end{theorem}
 
-The three terms are the starting error, the method error and the rounding error. The theorem does not
+The three terms are the starting error, the method error and the rounding error. The Lean statement needs only $DT\ge0$.
+The ranges for $d$, $q$, $\tau_j$ and $A$ rule out overflow and underflow. The limit on $K$ keeps
+the accumulated rounding error below $A/12$, so all values stay below $\frac{13}{12}A$. This is where the
+factor $13=12\cdot\frac{13}{12}$ comes from. The theorem does not
 assume that $d$ and $q$ equal $D$ and $h^2$. Any difference, for example because $0.01$ is not a
 binary64 number, is part of $G_m-H_m$. Only the values of $f$ on $[0,L]$ matter. The sum is finite
 because $0\le G_m,H_m\le1$ and $\sum\abs{a_m}<\infty$. The same bound is proved for any absolutely convergent
 cosine series (\lean{series\_error}), which need not be $C^2$.
+
+Waves that the grid cannot resolve are not computed correctly, and the bound shows this. For $m=2n$ the sampled wave is
+the same in every cell, so $G_m=1$ while $H_m$ is close to $0$. This is aliasing. Such a wave
+contributes about $\abs{a_m}$ to the bound.
 
 \begin{theorem}[\lean{stored\_run\_error}, \lean{series\_run\_error}]\label{thm:runs}
 Take 400 cells, $L=6$, $D=1/100$, final time $1$ and $223$ equal steps, and write $\theta=\pi x/6$. The program,
@@ -125,6 +138,27 @@ Theorem~\ref{thm:runs} has no hypotheses. The kernel checks that the stored star
 finite and within $10^{-15}$ of the profile, that the step count computed by the program is $223$, and that
 each step is stable.
 
+\paragraph{Rates.}
+Let $B\ge\abs{f''}$ on $[0,L]$ and $R=\abs{f'(0)}+\abs{f'(L)}+LB$. Let
+$\delta=\abs{\tilde Dt-DT}$ with $\tilde D=dh^2/q$ and $t=\sum_{j<K}\tau_j$ be the gap between stored and intended parameters.
+
+\begin{theorem}[\lean{scheme\_smooth}, \lean{scheme\_converges}, \lean{program\_smooth}, \lean{program\_second\_order}]\label{thm:rate}
+Let $f$ be twice continuously differentiable.
+\begin{itemize}
+\item \emph{Exact arithmetic.} Let $D\ge0$ and let real timesteps satisfy $\tau_j\ge0$ and $2D\tau_j\le h^2$. After any number of steps the scheme is
+  within $\sqrt2\,R\,h$ of $u$ at the time reached, in every cell. So for each $\varepsilon>0$ there is an $N$ such that for all
+  $n\ge N$ the error is at most $\varepsilon$, for every time, every $D$ and every such sequence of timesteps.
+\item \emph{The program.} Under the conditions of Theorem~\ref{thm:main}, the sum in~\eqref{eq:main} is at most
+  $2R\sqrt{h^2/2+\delta}$. If $\sum\abs{a_m}k_m^2<\infty$, it is also at most $(h^2/2+\delta)\sum\abs{a_m}k_m^2$.
+\end{itemize}
+\end{theorem}
+
+The last case covers profiles that are smooth and flat at the ends, and gives second order. For a general $C^2$ profile the
+proved order is one. Section~\ref{sec:measure} shows that a bound uniform in time cannot be better for the profile $f(x)=x$ in our measurements.
+
+These rates do not say that the \emph{program} converges. Stability forces at least $2DT/h^2$ steps, so the rounding term
+grows like $n^2$. In fixed precision the total bound is smallest on some finite grid.
+
 \section{Proof}
 
 \paragraph{Rounding.}
@@ -137,7 +171,7 @@ For data of size at most $M$, the rounding error of one step is at most $12M/2^{
 data of size $A$, the program is within $13KA/2^{53}$ of the same scheme in exact arithmetic.
 \end{proposition}
 
-The constant does not depend on the grid. The quotient by $q$ can be very large, but its error is multiplied by
+The constant 12 does not depend on the grid. The quotient by $q$ can be very large, but its error is multiplied by
 $d\tau$, and stability bounds $d\tau/q$ by $\frac12$.
 
 \paragraph{The exact scheme.}
@@ -154,7 +188,7 @@ Since $z_j\in[0,2]$, each factor of $G_m$ lies in $[\frac12,1]$.
 A concrete run needs an explicit number for this term.
 
 \begin{proposition}[\lean{factor\_error}]\label{prop:factor}
-Let $\tilde D=dh^2/q$, $t=\sum_{j<K}\tau_j$, and let $c$ be at least every $\tau_j$. Under the conditions of
+Let $c\ge0$ be at least every $\tau_j$, $j<K$. Under the conditions of
 Theorem~\ref{thm:main}, for $m\ge1$ and $d>0$,
 \[
  \abs{G_m-H_m}\le\Bigl(\frac{\tilde Dh^2k_m^4}{12}+\frac{\tilde D^3k_m^6c^2}{6}\Bigr)
@@ -165,6 +199,16 @@ Theorem~\ref{thm:main}, for $m\ge1$ and $d>0$,
 The proof compares $1-z+\frac12z^2$ with $e^{-\tilde Dk_m^2\tau}$ in each step and weights the difference by the decay over the
 remaining steps. The weights form a sum that is at most $1/(\tilde Dk_m^2)+c$. Without them the
 factor would be the whole time $t$, and the bound would be useless for high waves (Figure~\ref{fig:conv}b).
+
+\begin{proposition}[\lean{gain\_rate}, \lean{factor\_rate}]\label{prop:rate}
+Under the conditions of Theorem~\ref{thm:main}, $\abs{G_m-H_m}\le\min\bigl(1,\ k_m^2(\tfrac12h^2+\delta)\bigr)$ for every $m$.
+\end{proposition}
+
+Take $\delta=0$ and $s=(k_mh)^2$. If $s\ge2$, the bound is at least $1$ and there is nothing to show, because $G_m$ and $H_m$
+lie in $[0,1]$. If $s\le2$, stability allows $c=h^2/(2\tilde D)$ in Proposition~\ref{prop:factor}, and
+its right-hand side is at most $\frac{s}{12}+\frac{s^2}{12}+\frac{s^3}{48}\le\frac s2$. Time and diffusivity cancel.
+Theorem~\ref{thm:rate} follows by summing over $m$. For a $C^2$ profile, $\abs{a_m}k_m^2\le2R/L$, and
+$\sum_{m\ge1}\min(m^{-2},\sigma^2)\le\pi\sigma$ by comparison with the arctangent.
 
 \paragraph{The exact solution.}
 \begin{proposition}[\lean{cosineSeries\_heat}, \lean{\_initial}, \lean{\_continuous}, \lean{\_boundary}]\label{prop:pde}
@@ -183,12 +227,13 @@ $\sin(k_mL)=0$, so $f'$ need not vanish at the ends. The even $2L$-periodic exte
 continuous and has summable Fourier coefficients, so its Fourier series converges to it. This last step is
 in Mathlib~\cite{mathlib}.
 
-\section{Measurements}
+\section{Measurements}\label{sec:measure}
 
 Table~\ref{tab:runs} compares the largest error over all cells with the right-hand side of~\eqref{eq:main}. Both are evaluated in
 200-bit arithmetic from the program's actual output. The last column replaces $\abs{G_m-H_m}$ by a Taylor
 bound without decay, which was our first version of the theorem. These numbers are measurements and
-not part of the proofs. For the profile with every wave, the constant $2.13\times10^{-6}$ in Theorem~\ref{thm:runs} is larger than
+not part of the proofs. The infinite series is summed up to wave 149, and the coefficients left out, $2^{-149}$ in total, are added to both columns.
+The first three rows use the stored starting values of the theorems. For the profile with every wave, the constant $2.13\times10^{-6}$ in Theorem~\ref{thm:runs} is larger than
 $1.802\times10^{-6}$ because its proof uses Proposition~\ref{prop:factor}.
 
 \begin{table}[ht]\centering\small
@@ -208,7 +253,12 @@ various $D$, $L$ and $T$. The triangle profile is cut off after wave 397.}\label
 \end{table}
 
 Figure~\ref{fig:conv}a refines the grid for the profile with every wave, with $\tau$ proportional to $h^2$. Halving $h$
-divides both the error and the bound by about four, as expected for a second-order scheme.
+divides both the error and the bound by about four, as expected for this very smooth profile.
+
+We also tested the rate for general $C^2$ profiles, with $L=D=1$, $\tau=h^2/2$ and 25 to 400 cells. For $f(x)=x$, whose slope does not vanish at
+the ends, the largest error over the first 20 steps was $0.0664\,h$ on every grid, and occurred after the first step. At the fixed
+time $0.1$ the error fell by a factor of about four per halving. So first order appears to be the true
+order uniformly in time, while the constant $\sqrt2R$ is about 40 times too large here.
 
 \begin{figure}[ht]\centering
 \includegraphics[width=\linewidth]{convergence.pdf}
@@ -223,12 +273,13 @@ this. For the grids shown here the method error is much larger than the rounding
 
 \section{What is checked and what is trusted}\label{sec:check}
 
-The development has about 4{,}500 lines of Lean, including tables of starting values. It has no \lean{sorry}, adds no axioms and does not use
+The development has about 5{,}100 lines of Lean, including tables of starting values. It has no \lean{sorry}, adds no axioms and does not use
 \lean{native\_decide}. Every main theorem depends only on \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
 All new modules were replayed with Lean's own \lean{leanchecker}. The main theorems were also exported and checked by
-\lean{nanoda}, a separate checker written in Rust: 51{,}075 declarations for Theorem~\ref{thm:main}, and 36{,}134 and
-33{,}612 for the two parts of Theorem~\ref{thm:runs}. A public workflow rebuilds
-the repository's proofs on a fresh machine, compares the axiom lists, and repeats the measurements.
+\lean{nanoda} 0.4.19, a separate checker written in Rust. It checked 50{,}726 declarations for Theorem~\ref{thm:main}, 36{,}134 and
+33{,}124 for the two parts of Theorem~\ref{thm:runs}, and 47{,}185, 51{,}170 and 32{,}740 for \lean{scheme\_converges}, \lean{program\_smooth} and
+\lean{program\_second\_order}. The script \lean{checks/replay.sh} repeats these checks and prints the hash of each export. A public workflow
+runs it on a fresh machine, rebuilds the proofs, compares the axiom lists and repeats the measurements of Table~\ref{tab:runs}.
 
 The following is trusted. The theorems are about Lean's logical model of \lean{Float}. When the
 compiled program runs, one also relies on Lean's compiler and runtime, the C compiler behind it, and the processor. As a test, a C program with the same
@@ -237,14 +288,15 @@ expressions gave the same bits in all 400 cells for the first run of Theorem~\re
 \paragraph{Limits.}
 The equation has one space dimension, constant diffusivity and reflecting ends. We prove that
 \eqref{eq:series} solves~\eqref{eq:heat}, but the uniqueness of the solution, which is classical, is not
-formalised. We also do not state in Lean that the method term tends to zero as the grid is refined. On paper this follows from
-Proposition~\ref{prop:factor} and dominated convergence, since each term is at most $\abs{a_m}$.
+formalised. The program has no convergence theorem, for the reason given after Theorem~\ref{thm:rate}. At a fixed time
+$T>0$ one expects second order for every $C^2$ profile, because the heat equation damps the high waves. We measured this but
+did not prove it.
 
 \section{Related work}\label{sec:related}
 
 \paragraph{Solvers verified with rounding.}
-Boldo, Cl\'ement, Filli\^atre, Mayero, Melquiond and Weis verified a C program for the wave equation, with method
-error and rounding error~\cite{boldo13,boldo14}. This is the closest work in aim. Their link from the code to the proof goes through Frama-C, while our program is
+Boldo, Cl\'ement, Filli\^atre, Mayero, Melquiond and Weis verified a C program for the wave equation~\cite{boldo13,boldo14}. They
+proved convergence of the scheme, with its order, and bounded the rounding error and the total error of the program. This is the closest work, and it came first. Their link from the code to the proof goes through Frama-C, while our program is
 itself a Lean function. Kellison
 and Appel verified a C program for an ordinary differential equation in Coq~\cite{kellison}. Faissole
 formalised rounding error bounds for Runge--Kutta methods on linear systems in Coq~\cite{faissole}. A recent SPARK/Ada repository proves
@@ -264,7 +316,10 @@ Coq~\cite{tekriwal}. Deniz, Rashid, Hasan and Tahar formalised the heat equation
 scheme~\cite{deniz}.
 
 \paragraph{Lean.}
-FloatLib provides the binary64 theory that we use~\cite{floatlib}. Tong proves a maximum principle for an explicit
+FloatLib provides the binary64 theory that we use~\cite{floatlib}. From the same group, PDEAtlas is a large library of partial differential
+equations that includes theory of the heat equation, and related projects check numerical certificates for nonlinear
+equations in Lean's kernel~\cite{pdeatlas}. There the numbers certify a computed approximate solution afterwards. We found
+no time-stepping program with an error bound in that library. Tong proves a maximum principle for an explicit
 heat equation scheme over the real numbers, and states that this is not a convergence result~\cite{tong}. We searched papers and public repositories on 25 and 26 December 2026. The Lean projects on numerical
 schemes that we found prove properties over the real numbers, or treat floating point through an abstract
 error model that is not tied to a running program. We found none that bounds the distance from a floating-point
@@ -274,7 +329,7 @@ we missed.
 \section*{Use of AI tools}
 
 GPT (OpenAI) and Claude Opus (Anthropic) wrote the code and the Lean proofs. The original C program and the first
-Lean proofs came from both. Claude Opus wrote the Lean solver, the proofs in the folders \lean{phase2}, \lean{phase3} and \lean{phase4}, the
+Lean proofs came from both. Claude Opus wrote the Lean solver, the proofs in the folders \lean{phase2} to \lean{phase5}, the
 measurement scripts and the text of this preprint, and carried out the literature search. The author chose the problem and the
 goals, directed and approved each step, and read the theorems. The author is responsible for the content.
 
@@ -283,7 +338,7 @@ The proofs do not have to be trusted because of who wrote them. Lean's kernel an
 
 \paragraph{Availability.}
 Sources, build instructions, logs and the scripts for the table and the figure:
-\url{https://github.com/codebydaksh/FluxWitness}, folders \lean{phase2}, \lean{phase3}, \lean{phase4} and \lean{paper}.
+\url{https://github.com/codebydaksh/FluxWitness}, folders \lean{phase2} to \lean{phase5}, \lean{checks} and \lean{paper}.
 
 \begin{thebibliography}{99}\small
 \bibitem{boldo13} S.~Boldo, F.~Cl\'ement, J.-C.~Filli\^atre, M.~Mayero, G.~Melquiond, P.~Weis.
@@ -303,6 +358,8 @@ Sources, build instructions, logs and the scripts for the table and the figure:
 \bibitem{kellison} A.~E.~Kellison, A.~W.~Appel. Verified numerical methods for ordinary differential equations.
  In \emph{Software Verification and Formal Methods for ML-Enabled Autonomous Systems}, LNCS 13466, 2022. doi:10.1007/978-3-031-21222-2\_9.
 \bibitem{mathlib} The mathlib Community. The Lean mathematical library. In \emph{CPP 2020}, 367--381. doi:10.1145/3372885.3373824.
+\bibitem{pdeatlas} R.~J.~George, C.~Yang, P.~Song, T.~Y.~Hou, A.~Anandkumar. PDEAtlas: partial differential equations in Lean.
+ \url{https://github.com/lean-dojo/PDEAtlas}, 2026.
 \bibitem{rastogi} A.~Rastogi. Specifying and verifying properties of numerical schemes. arXiv:2612.27144, 2026.
 \bibitem{spark} the-dark-factory. SPARK-proven 1-D PDE kernels.
  \url{https://github.com/the-dark-factory/spark-proven-pde-kernels}, 2026.

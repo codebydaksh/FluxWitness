@@ -25,7 +25,7 @@ exact = np.abs(np.exp(K*np.log(1 - z + z*z/2)) - np.exp(-D*k**2))
 time_only = D*h**2*k**4/12 + D**2*h**2*k**6/12*dt + D**3*k**6/6*dt**2     # rate used for a finite sum, no decay
 decay = (D*h**2*k**4/12 + D**3*k**6*dt**2/6)*np.minimum(1, 1/(D*k**2) + dt)
 b.loglog(m, time_only, color="#666666", lw=1.2, ls=(0, (4, 2)), label="without decay")
-b.loglog(m, decay, color=ORANGE, lw=1.6, label="Proposition 5")
+b.loglog(m, decay, color=ORANGE, lw=1.6, label="Proposition 6")
 b.loglog(m, exact, color=BLUE, lw=1.6, label="exact factor, used in Theorem 1")
 b.set_ylim(1e-9, 1e6); b.minorticks_off()
 b.set_xlabel("wave number $m$"); b.set_ylabel(r"bound on $|G_m-H_m|$"); b.set_title("(b) Method error of one wave", fontsize=9, loc="left")
