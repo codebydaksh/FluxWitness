@@ -1,5 +1,5 @@
 """Tests every numbered result of the paper by computer. Usage: python checks.py        (Python 3.9 or newer with numpy, about two minutes)
-Parts 1 to 3 are exact, in whole numbers or fractions. Parts 4 to 8 use ordinary floating point.
+Parts 1 to 4 are exact, in whole numbers or fractions. Parts 5 to 9 use ordinary floating point.
 A test can only find mistakes. Apart from part 3 nothing here proves anything."""
 import math, time
 from fractions import Fraction as F
@@ -66,6 +66,10 @@ for X, Y, Z in product(range(-1, 3), repeat=3):
     need(one == 4 * right and two == 4 * right, "identity")
 print("   both hold")
 
+part(4, "Section 9: the picture in Vazquez's thesis (2002), plane, c dt = 0.632, n = 20")
+for k, v, d in levels([F(632, 1000)**2] * 2, 19): pass
+negative = sum(t < 0 for t in v.values()); need(negative == 88, "count"); print(f"   sum of weights {2 * .632**2:.2f}, {negative} points are negative")
+
 # ---------------------------------------------------------------- floating point
 def kernel(weights, n, N):
     """P_(n-1) on a periodic grid with N > 2n points per direction, by formula (2). Index 0 is the origin."""
@@ -77,7 +81,7 @@ def kernel(weights, n, N):
     return np.fft.irfftn(f, s=(N,) * len(weights), axes=tuple(range(len(weights))))
 pairs = [(.25, .25), (.1, .3), (.35, .6), (.5, .25)]
 
-part(4, "Lemma 8: the largest error of the formula over |x1|, |x2| <= 1.5 sqrt(n), times sqrt(n). It should stay bounded")
+part(5, "Lemma 8: the largest error of the formula over |x1|, |x2| <= 1.5 sqrt(n), times sqrt(n). It should stay bounded")
 def L(a, b, n, x, y):
     A, B, C = (math.acos(1 - 2 * t) for t in (a, b, a + b)); p = (y*y/b - x*x/a) / n; q = (x*x/a + y*y/b) / n; s, t = (-1.0)**x, (-1.0)**y
     return 1 + s*np.sin(n*A - p*math.sin(A)/2) + t*np.sin(n*B + p*math.sin(B)/2) - s*t*np.cos(n*C + q*math.sin(C)/2)
@@ -88,7 +92,7 @@ for a, b in pairs:
         row.append(float(np.abs(2 * math.pi * n * math.sqrt(a*b) * P[x, y] - L(a, b, n, x, y)).max()) * math.sqrt(n))
     need(row[-1] < 40, "the error does not fall"); print(f"   {a}, {b}:  " + ", ".join(f"n={n}: {v:.2f}" for n, v in zip((100, 300, 900), row)), flush=True)
 
-part(5, "Theorem 3(a): n times the smallest value within distance 3 sqrt(n), the largest such number over all n from 100 to 180 and 900 to 903")
+part(6, "Theorem 3(a): n times the smallest value within distance 3 sqrt(n), the largest such number over all n from 100 to 180 and 900 to 903")
 for a, b in pairs:
     row = []
     for ns, N in ((range(100, 181), 512), (range(900, 904), 2048)):
@@ -98,7 +102,7 @@ for a, b in pairs:
         need(worst < 0, f"{a}, {b}: a late step without a negative value"); row.append(worst)
     print(f"   {a}, {b}:  {row[0]:.3f} and {row[1]:.3f}   (negative every time)", flush=True)
 
-part(6, "Theorem 3(b): the four fixed points, all steps n from 1 to 250. Longest wait for the next negative value at the best of them")
+part(7, "Theorem 3(b): the four fixed points, all steps n from 1 to 250. Longest wait for the next negative value at the best of them")
 sites = [(0, 0), (1, 0), (0, 1), (1, 1)]
 for a, b in pairs:
     neg = {x: [] for x in sites}
@@ -109,7 +113,7 @@ for a, b in pairs:
     wait, where = min((max(np.diff([0] + v + [251])), x) for x, v in neg.items() if v)
     need(wait < 60, "no short wait"); print(f"   {a}, {b}:  point {where}, never more than {wait} steps", flush=True)
 
-part(7, "Theorems 3(c) and 4, plane: absolute sum / n, and share of the points |x1|+|x2| < n with 2 pi n sqrt(ab) P <= -1/4")
+part(8, "Theorems 3(c) and 4, plane: absolute sum / n, and share of the points |x1|+|x2| < n with 2 pi n sqrt(ab) P <= -1/4")
 for a, b in pairs + [(.5, .5)]:
     row = []
     for n, N in ((100, 512), (400, 1024), (1000, 2048)):
@@ -121,7 +125,7 @@ for a, b in pairs + [(.5, .5)]:
 row = [max(float(np.abs(kernel(((1 - m/n**2) * u, (1 - m/n**2) * (1 - u)), n, N)).sum()) / n for m in (3, 4, 5, 6, 8)) for u in (.5, .3) for n, N in ((100, 256), (300, 1024))]
 need(max(row) < 1.35, "size just below the largest timestep"); print(f"   just below the largest timestep, 1 - a - b of size 5/n^2: up to {max(row):.3f}", flush=True)
 
-part(8, "Theorem 4, three directions: absolute sum / n^(3/2)")
+part(9, "Theorem 4, three directions: absolute sum / n^(3/2)")
 for w in ((1/3, 1/3, 1/3), (.2, .3, .4), (.1, .1, .1)):
     row = [float(np.abs(kernel(w, n, N)).sum()) / n**1.5 for n, N in ((30, 64), (60, 128), (120, 256))]
     need(max(row) < 2 * min(row), "wrong growth"); print(f"   {w[0]:.2f}, {w[1]:.2f}, {w[2]:.2f}:  " + ", ".join(f"n={n}: {v:.3f}" for n, v in zip((30, 60, 120), row)), flush=True)
