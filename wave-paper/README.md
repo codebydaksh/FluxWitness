@@ -1,6 +1,6 @@
 # The complete paper on the sign of the leapfrog scheme
 
-`leapfrog-sign.pdf`, 12 pages, by codebydaksh. Draft for review, not peer reviewed. It contains every result on the sign with a full proof, and says for each one whether Lean has
+`leapfrog-sign.pdf`, 13 pages, by codebydaksh. Draft for review, not peer reviewed. It contains every result on the sign with a full proof, and says for each one whether Lean has
 checked it or not. It replaces the shorter texts: the technical note on the classification and `wave-preprint/`.
 
 | File | Content |
