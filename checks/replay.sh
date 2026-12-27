@@ -8,13 +8,13 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 ulimit -s unlimited || true
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b phase9c; do (cd "$root/$dir" && lake build | tail -1); done
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b phase9c phase10; do (cd "$root/$dir" && lake build | tail -1); done
 cd "$root/phase7"
 echo "lean:   $(lean --version)"
 echo "nanoda: $(lake env nanoda_bin --help | head -1)"
 echo
 echo "== leanchecker"
-for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b phase9c; do
+for dir in phase2 phase3 phase4 phase5 phase6 phase7 phase8 phase9 phase9b phase9c phase10; do
   for file in "$root/$dir"/*.lean; do
     m="$(basename "$file" .lean)"
     case "$m" in lakefile|RunGiven|RunTransport|RunEquations|RunWave|RunMembrane|*Audit) continue ;; esac
@@ -89,6 +89,11 @@ check Classification FluxWitnessP9c.eventually_nonneg_iff
 check Classification FluxWitnessP9c.plane_iff
 check AztecDiamond   FluxWitnessP9c.creation_rate
 check RunSize        FluxWitnessP9c.run_size
+cd "$root/phase10"
+check EveryLate FluxWitnessP10.negative_every_late
+check EveryLate FluxWitnessP10.bad_every_late
+check EveryLate FluxWitnessP10.often_nonneg_iff
+check EveryLate FluxWitnessP10.plane_every_late
 # every theorem that required.txt asks for must have been checked above
 for name in $(sed -n 's/^nanoda //p' "$root/checks/required.txt"); do
   case " $seen " in *" $name "*) ;; *) echo "required but not checked: $name" >&2; exit 1 ;; esac
