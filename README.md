@@ -2,6 +2,10 @@
 
 FluxWitness studies numerical solutions of the heat and wave equations. It combines Lean 4 proofs of error bounds and wave positivity with numerical experiments and verification evidence for a C heat solver.
 
+[![At step 40 the two-dimensional impulse response has zero negative sites at the CFL limit and 161 below it.](figures/wave-response.png)](#figures)
+
+On an infinite square grid, a smaller timestep can change the sign of the wave response. Both examples satisfy the stability condition. [See the 2D classification and heat results](#figures).
+
 ## Publications
 
 ### Heat solver
@@ -60,11 +64,30 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 
 ## Figures
 
+### Wave response on the infinite grid
+
+The weights *a* and *b* are the squared Courant numbers along the two axes. In the [Lean classification](phase9c/Classification.lean), the response stays nonnegative on all three edges of the triangle. For each interior pair, some site is negative at infinitely many steps. The site can change with the step.
+
+![The edges of the stable triangle give nonnegative responses. For a = b = ¼, the number of negative sites reaches 4,736 at step 199.](figures/wave-signs.png)
+
+The maps and counts use exact integer arithmetic. Step 0 is a unit impulse at the origin with zero previous state. For equal weights 1/d, multiplying the response at step k by dᵏ preserves the signs and removes the denominators.
+
+### Heat diffusion in the 400-cell C run
+
+![The heat profile flattens. The peak final difference is about 7.027 × 10⁻⁹. The rounding discrepancy at step 223 is about 1.724 × 10⁻¹⁵.](figures/heat-run.png)
+
+The middle plot compares the C output with the numerically evaluated cosine solution. The right plot isolates rounding by comparing with exact Heun arithmetic using the same stored parameters. The dashed lines show the rounded model’s bounds [under the RC2 assumptions](#results-by-phase).
+
+<details>
+<summary>Original heat figures at full size</summary>
+
 ![Heat profile and change from initialization](figures/heat-profile.png)
 
 ![Final per-cell error against PDE reference](figures/heat-error.png)
 
 ![C versus exact-real Heun arithmetic discrepancy](figures/heat-rounding-error.png)
+
+</details>
 
 ## Project contents
 
@@ -85,7 +108,7 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `phase9b/` | The wave equation in two dimensions, and a sharper bound for the string |
 | `phase9c/` | The complete classification of nonnegative responses, in every dimension |
 | `checks/` | Independent proof checks: script and recorded log |
-| `figures/` | Three publication figures and vector PDFs where available |
+| `figures/` | Wave maps, sign counts, heat summary and original publication figures |
 | `publication-source/` | Figure generation script and source publication materials |
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |
 | `supplements/wider-initialization/` | Post-RC2 wider initial-error theorem and certificates |
