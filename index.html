@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FluxWitness — Heat, waves and formal verification</title>
+<meta name="description" content="Explore the sign of the leapfrog wave response and inspect machine-checked heat solver bounds in Lean 4.">
+<style>
+*{box-sizing:border-box}html{--paper:#faf9f5;--ink:#1d241f;--muted:#595f59;--rule:#d4d5cd;--red:#b93716;--green:#17594d;background:var(--paper);color:var(--ink);font:17px/1.55 Arial,sans-serif}
+body{margin:auto;width:min(90%,1216px)}a{color:inherit;text-underline-offset:4px}a:hover{color:var(--red)}header,nav,footer,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:20px}header{padding:22px 0;border-bottom:1px solid var(--rule)}header a,footer a,.btn{text-decoration:none}nav{font-size:14px;gap:32px}.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:23px;letter-spacing:-1px}svg{display:block;width:100%}.brand svg{width:38px}main>section{border-bottom:1px solid var(--rule);padding:76px 0}
+h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0;letter-spacing:-.05em;line-height:1.02}h1{font-size:clamp(52px,6.4vw,90px)}h2{font-size:clamp(40px,4.3vw,66px);margin:18px 0 26px}h3{font-size:32px}em,.hot{color:var(--red)}p{max-width:64ch;color:var(--muted);margin:18px 0 26px}small,.tag,.metric,output{font:12px/1.5 'Courier New',monospace;letter-spacing:.055em;text-transform:uppercase}.tag{display:block;font-weight:bold;color:var(--green)}.tag:before{content:"";display:inline-block;background:var(--red);width:7px;height:7px;margin-right:10px}#hero,.split{display:grid;grid-template-columns:minmax(0,42%) minmax(0,55%);gap:3%;align-items:center}#hero{padding:56px 0 62px}#hero p{max-width:41ch;margin:26px 0 32px}.actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;font-size:15px}button,.btn,select{color:inherit;font:inherit;padding:10px 17px;border:1px solid #bdbfb7;background:transparent;border-radius:7px;cursor:pointer}.btn,#play{background:var(--ink);color:white;border-color:var(--ink)}button:hover,.btn:hover,#play:hover{background:var(--green);color:white}canvas{display:block;width:100%}figure{margin:0}figcaption{color:var(--muted);font-size:14px;margin:12px 0}#hero figcaption{display:flex;justify-content:space-between;border-top:1px solid var(--rule);padding-top:12px;gap:9px}
+.tools{flex-wrap:wrap;gap:10px;font-size:15px;margin-top:25px}input{accent-color:var(--red);min-width:0;flex:1}#play{min-width:100px}.readout{margin-top:30px;border-block:1px solid var(--rule);padding:18px 0;display:flex;gap:32px}.readout b{display:block;font:38px Georgia,serif}.paper{display:grid;grid-template-columns:1fr auto;align-items:center;gap:20px;padding:22px 0;border-top:1px solid var(--rule);text-decoration:none}.paper span{font:26px Georgia,serif;letter-spacing:-.025em}
+.panel{border:1px solid var(--rule);margin:30px 0 12px;background:#f5f4ee}.panel svg{min-width:820px}.panel{overflow:auto}summary{cursor:pointer;text-decoration:underline;text-underline-offset:4px}details{margin-top:24px;font-size:15px}footer{padding:28px 0;font-size:14px}#jump{width:100%;margin-top:20px}#status{min-height:4.7em}.panel+small{display:none}@media(max-width:920px){.panel+small{display:block}}a:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media(max-width:820px){nav a:nth-child(-n+3){display:none}#hero,.split{display:block}#hero,main>section{padding:44px 0}#hero figure{margin-top:24px}.paper{grid-template-columns:1fr;gap:10px}nav{gap:14px}h1{font-size:clamp(48px,10vw,72px)}.brand{font-size:20px}.brand svg{width:30px}.readout{gap:20px}.readout b{font-size:clamp(17px,5vw,26px)}.readout small{font-size:10px}.readout{gap:12px}.tools select{width:100%}.tools{font-size:14px}.tools button{padding:10px}.actions{gap:16px}#hero figcaption small{font-size:10px}.panel{margin-top:22px}footer{flex-wrap:wrap}}
+
+@media(max-width:1020px){.split{display:block}.split figure{max-width:600px;margin:auto}.split p{max-width:unset}.split select{max-width:100%}}
+@media(max-width:560px){
+ .tools{gap:7px}.tools #play{min-width:62px}.tools input{width:50px}
+ #matrix,#charts,#flow,.panel+small{display:none}
+ .mobile{display:block} .mini{border-top:1px solid var(--rule);padding:16px 0}
+ .mini strong{display:block;margin-bottom:6px}.mini span{display:block;color:var(--green)}
+ .mini span.bad{color:var(--red)}#smallCharts svg{max-width:370px;margin:auto}
+}
+@media(min-width:561px){.mobile{display:none}}
+@media(max-width:375px){nav a:nth-child(4){display:none}.readout small{letter-spacing:0}}
+</style>
+<header><a class="brand" href="#hero"><svg viewBox="0 0 40 36" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M1 15Q10 -9 20 8T39 1M1 24Q10 0 20 17T39 10M1 33Q10 9 20 26T39 19"/></svg>FluxWitness</a>
+<nav><a href="#experiment">Experiment</a><a href="#theorem">Theorem</a><a href="#heat">Heat</a><a href="#papers">Papers</a><a href="https://github.com/codebydaksh/FluxWitness">GitHub ↗</a></nav></header>
+<main>
+<section id="hero">
+<div><span class="tag">Numerical analysis &nbsp; / &nbsp; Lean 4</span><br>
+<h1>When does a wave turn <em>negative?</em></h1>
+<p>Give one point on a grid a positive impulse. At the largest stable timestep the response stays nonnegative in two dimensions. Shorten the step and the sign can flip.</p>
+<div class="actions"><a class="btn" href="#experiment">Run the experiment ↓</a><a href="#theorem">Read the theorem</a></div></div>
+<figure><canvas width="1600" height="1160" id="surface" role="img" aria-label="Perspective rows of the two-dimensional response, with downward negative excursions in vermilion."></canvas><figcaption><small>Step 40 &nbsp; / &nbsp; a = b = ¼</small><small class="hot">■ Negative sites · overlaid</small></figcaption></figure></section>
+<section id="experiment" class="split"><div><span class="tag">01 &nbsp; / &nbsp; Experiment</span><h2>Watch the first sign change.</h2>
+<p>Start at step zero. The center holds a unit impulse and the previous grid is zero. Each update combines four neighbors, the center and the previous step. The two numbers in the menu weight horizontal and vertical neighbors.</p>
+<div class="tools"><select aria-label="Wave weights" id="preset"><option value="2,2">Below the limit · ¼, ¼</option><option value="4,4">At the limit · ½, ½</option><option value="6,2">At the limit · ¾, ¼</option><option value="3,1">Unequal weights · ⅜, ⅛</option><option value="4,0">One direction · ½, 0</option></select></div>
+<div class="readout"><div><small>Step</small><b id="step"></b></div><div><small>Center</small><b id="center"></b></div><div><small>Negative sites</small><b class="hot" id="count"></b></div></div>
+<button id="jump">Jump to first negative</button><p id="status" aria-live="polite"></p>
+</div>
+<figure><canvas width="984" height="790" id="grid" role="img" aria-label="Sign map of the impulse response"></canvas>
+<div class="tools"><button id="play">Play</button><button id="prev" aria-label="Previous step">−</button><input type="range" min="0" max="48" value="0" id="time" aria-label="Step"><button id="next" aria-label="Next step">+</button><button id="reset">Reset</button></div>
+<figcaption>Green dots are positive, red squares negative and faint dots zero. The view widens as the wave spreads. Each step uses exact integer arithmetic for the signs.</figcaption></figure></section>
+<section id="theorem"><span class="tag">02 &nbsp; / &nbsp; Classification</span><h2>Stability alone cannot predict the sign.</h2>
+<p>Each direction has a weight equal to its squared Courant number, (cᵢ Δt / hᵢ)². Count only positive weights. Their sum S lies between 0 and 1 in the CFL range. Fix the weights for the whole run on an infinite grid.</p>
+<div class="mobile">
+<div class="mini"><strong>One active direction</strong><span>Nonnegative at and below the limit.</span></div>
+<div class="mini"><strong>Two active directions</strong><span>Nonnegative at the limit.</span><span class="bad">Negative infinitely often below it.</span></div>
+<div class="mini"><strong>Three or more active directions</strong><span class="bad">Negative infinitely often at and below the limit.</span></div></div>
+<div tabindex="0" class="panel" id="matrix"></div><small>Scroll sideways for both timestep cases →</small>
+<p>“Negative” means that at arbitrarily late steps some site is negative. That site may move. With no active directions the response is nonnegative and S is zero. Reflecting or fixed walls require separate analysis.</p>
+<a href="https://github.com/codebydaksh/FluxWitness/blob/main/phase9c/Classification.lean">Read the Lean theorem ↗</a>
+<details><summary>How the calculation works</summary><p>For horizontal and vertical weights a and b, the next value is 2(1 − a − b) times the current value, plus a times the left and right sum, plus b times the up and down sum, minus the previous value. The experiment multiplies step k by 8<sup>k</sup> to keep every update integral. The surface above joins adjacent samples along each row, with height proportional to the response. All negative samples are marked on top, including those hidden by nearer rows. These visualizations illustrate the theorem.</p></details></section>
+<section id="heat"><span class="tag">03 &nbsp; / &nbsp; Heat equation</span><h2>How close is the computed solution?</h2>
+<p>In a 400-cell heat run, diffusion flattens a cosine profile. Comparing against the PDE solution measures the total difference. Comparing against exact arithmetic for the same discrete method isolates rounding.</p>
+<div class="mobile" id="smallCharts"></div><div tabindex="0" class="panel" id="charts"></div><small>Scroll sideways for all three plots →</small>
+<p>The rounded RC2 model assumes initial pointwise error at most 2.4854 × 10⁻¹⁶. The C measurements use a numerically evaluated effective-diffusivity reference. The separate Lean solver theorem covers the stored input directly.</p>
+<a href="https://github.com/codebydaksh/FluxWitness/tree/main/rc2">Inspect the heat evidence ↗</a></section>
+<section id="proof"><span class="tag">04 &nbsp; / &nbsp; Verification</span><h2>What did the kernels check?</h2>
+<div class="mobile">
+<div class="mini"><strong>01 &nbsp; Lean solver</strong>Binary64 operations in the logical model.</div>
+<div class="mini"><strong>02 &nbsp; Lean theorem</strong>Prove a bound on the solver’s error.</div>
+<div class="mini"><strong>03 &nbsp; Proof checks</strong>Lean replay and independent checking of selected exports.</div></div>
+<div tabindex="0" class="panel" id="flow"></div><small>Scroll sideways to see both checkers →</small><p>The Lean kernel checks the proof terms. Nanoda independently checks selected exported declarations and their dependencies. Compiled execution still depends on the compiler, runtime and hardware.</p>
+<a href="https://github.com/codebydaksh/FluxWitness/blob/main/checks/replay.sh">Inspect the replay script ↗</a></section>
+<section id="papers"><span class="tag">05 &nbsp; / &nbsp; Publications</span><h2>Read the research.</h2>
+<a class="paper" href="https://doi.org/10.5281/zenodo.25657098"><span>A floating-point heat equation solver with a machine-checked total error bound in Lean 4</span><small>Heat preprint ↗</small></a>
+<a class="paper" href="https://doi.org/10.5281/zenodo.25677952"><span>When is the leapfrog wave response never negative? A classification proved in Lean 4</span><small>Technical note ↗</small></a>
+<a class="paper" href="https://doi.org/10.5281/zenodo.25678057"><span>Sign changes and sharp norm bounds for the leapfrog wave equation</span><small>Wave preprint ↗</small></a>
+<p>The classification is formalized in Lean. The stronger results on every sufficiently late step, negative site counts and norm growth have analytic proofs only.</p></section></main>
+<footer><a href="#hero">FluxWitness ↑</a><span>codebydaksh &nbsp; / &nbsp; 2026</span><a href="https://github.com/codebydaksh/FluxWitness/blob/main/CITATION.cff">Cite the software ↗</a></footer>
+<script>
+const $=id=>document.getElementById(id);
+const ink='#1d241f',red='#c33b16',green='#17594d',paper='#faf9f5';
+const N=101,C=5100;
+function compute(A,B){
+ const a=BigInt(A),b=BigInt(B),mid=2n*(8n-a-b);
+ let u=Array(N*N).fill(0n),v=u.slice(),frames=[],scale=1n;
+ u[C]=1n;
+ for(let k=0;k<=48;k++){
+  let values=new Float64Array(N*N),neg=0,sum=0n;
+  for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){
+   const i=C+y*N+x,t=u[i];
+   values[i]=Number(t)/Number(scale);if(t<0n)neg++;sum+=t;
+  }
+  if(sum!==BigInt(k+1)*scale)throw Error('Mass check failed');
+  frames.push({values,neg,origin:u[C],scale});
+  const w=Array(N*N).fill(0n);
+  for(let y=-k-1;y<=k+1;y++)for(let x=-k-1;x<=k+1;x++){
+   const i=C+y*N+x;
+   w[i]=mid*u[i]+a*(u[i-1]+u[i+1])+b*(u[i-N]+u[i+N])-64n*v[i];
+  }
+  v=u;u=w;scale*=8n;
+ }
+ return frames;
+}
+let frames=compute(2,2),timer=null,first;
+function surface(){
+ const markers=[];
+ const ctx=$('surface').getContext('2d'),u=frames[40].values;
+ ctx.lineJoin='round';
+ for(let y=-40;y<=40;y++){
+  const row=Array.from({length:81},(_,j)=>{
+   let x=j-40,z=u[C+y*N+x];return [800+x*14.1-y*5,585+y*9.5+x*3.1-z*2050,z]});
+  markers.push(...row.filter(p=>p[2]<0));
+  ctx.beginPath();row.forEach(([x,y])=>ctx.lineTo(x,y));
+  ctx.lineTo(row[80][0],1159);ctx.lineTo(row[0][0],1159);ctx.closePath();ctx.fillStyle=paper;ctx.fill();
+  for(let j=1;j<=80;j++){
+   let [x,y,z]=row[j-1],[X,Y,Z]=row[j];
+   function stroke(x,y,X,Y,z){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(X,Y);ctx.lineWidth=z<0?4:z===0?1.4:2.6;ctx.strokeStyle=z<0?red:z===0?'#c9cdc2':ink;ctx.stroke()}
+   if(z*Z<0){let t=z/(z-Z),m=x+t*(X-x),n=y+t*(Y-y);stroke(x,y,m,n,z);stroke(m,n,X,Y,Z)}
+   else stroke(x,y,X,Y,z||Z);
+  }
+ }
+ ctx.fillStyle=red;
+ for(let [x,y] of markers)ctx.fillRect(x-5,y-5,10,10);
+}
+surface();
+function show(k){
+ k=Math.max(0,Math.min(48,k));$('time').value=k;
+ const f=frames[k],ctx=$('grid').getContext('2d'),r=Math.max(k,5),s=768/(2*r+1);
+ ctx.clearRect(0,0,984,790);
+ for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){
+  let t=f.values[C+x+y*N],X=492+x*s,Y=395+y*s;
+  ctx.fillStyle=t<0?red:t>0?green:'#d1d4ca';
+  if(t<0)ctx.fillRect(X-s*.44,Y-s*.44,s*.88,s*.88);
+  else{ctx.beginPath();ctx.arc(X,Y,t?s*.37:Math.max(1.35,s*.055),0,7);ctx.fill()}
+ }
+ $('step').textContent=k;$('count').textContent=f.neg;
+ $('center').textContent=Number(f.values[C].toPrecision(4)).toString().replace('-','−');
+ $('center').className=f.origin<0n?'hot':'';
+ $('grid').setAttribute('aria-label','Step '+k+', '+f.neg+' negative sites');
+ $('status').textContent=first<0?'The theorem guarantees a nonnegative response for these weights.':k<first?'The first negative value appears at step '+first+'.':k===first?'First sign change. The center falls to '+$('center').textContent+'.':f.neg?'Negative sites at this step · '+f.neg+'.':'There are no negative sites at this step.';
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function load(){
+ stop();first=frames.findIndex(f=>f.neg>0);$('jump').hidden=first<0;show(0)
+}
+$('preset').onchange=()=>{frames=compute(...$('preset').value.split(','));load()};
+$('play').onclick=()=>{if(timer)return stop();if(+$('time').value===48)show(0);$('play').textContent='Pause';timer=setInterval(()=>{let k=+$('time').value+1;show(k);if(k===48)stop()},360)};
+$('time').oninput=e=>{stop();show(+e.target.value)};
+for(let [id,delta] of [['prev',-1],['next',1]])$(id).onclick=()=>{stop();show(+$('time').value+delta)};
+$('jump').onclick=()=>{stop();show(first)};$('reset').onclick=load;load();
+function text(x,y,t,size=19,color=ink,anchor='start',family='Arial'){
+ return '<text x="'+x+'" y="'+y+'" font-family="'+family+'" font-size="'+size+'" fill="'+color+'" text-anchor="'+anchor+'">'+t+'</text>'
+}
+const rule=(x,y,X,Y,c='#d2d3cb',w=1)=>'<path d="M'+x+' '+y+'L'+X+' '+Y+'" stroke="'+c+'" stroke-width="'+w+'"/>';
+function chart(id,label,h,s){
+ $(id).innerHTML='<svg role="img" aria-label="'+label+'" viewBox="0 0 1040 '+h+'" xmlns="http://www.w3.org/2000/svg"><title>'+label+'</title><rect width="1040" height="'+h+'" fill="#f5f4ee"/>'+s+'</svg>'
+}
+let m=text(32,45,'Active directions',23)+text(490,45,'Below the limit   ·   S &lt; 1',21,ink,'middle')+text(850,45,'At the limit   ·   S = 1',21,ink,'middle');
+['One','Two','Three or more'].forEach((t,i)=>{
+ let y=113+75*i;
+ m+=rule(32,y-47,1008,y-47)+text(32,y,t,24,ink,'start','Georgia');
+ for(let j=0;j<2;j++){
+  let x=j?850:490,bad=i>j;
+  m+=text(x,y,bad?'−   Negative infinitely often':'+   Always nonnegative',21,bad?red:green,'middle')
+ }
+});
+chart('matrix','One direction always stays nonnegative. Two require S = 1. Three or more always admit negative values at arbitrarily late steps.',296,m);
+let f='';
+function box(x,y,w,t,desc){
+ return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="102" rx="6" stroke="#bfc6ba" fill="#faf9f5"/>'+text(x+20,y+40,t,25,ink,'start','Georgia')+text(x+20,y+74,desc,17,green)
+}
+f+=box(24,91,250,'Lean solver','Binary64 operations')+box(346,91,290,'Error theorem','Logical model of Float')+box(714,22,300,'Lean kernel','Proof replay via leanchecker')+box(714,162,300,'Nanoda','Selected proofs via leanexport');
+f+='<path d="M274 142H346 M636 142H676V73H714 M676 142V213H714" stroke="#17594d" stroke-width="2" fill="none"/>';
+for(let [x,y] of [[346,142],[714,73],[714,213]])f+='<path d="M'+x+' '+y+'l-11 -6v12Z" fill="#17594d"/>';
+chart('flow','The executable Lean definition enters a theorem checked in Lean. Nanoda checks selected exports independently.',288,f);
+const data=[[-1.36888349, -1.36879905, -1.36863018, -1.36837688, -1.36803918, -1.36761708, -1.36711063, -1.36651985, -1.36584477, -1.36508544, -1.36424191, -1.36331423, -1.36230245, -1.36120663, -1.36002685, -1.35876318, -1.35741569, -1.35598447, -1.35446961, -1.35287119, -1.35118933, -1.34942412, -1.34757567, -1.34564409, -1.34362951, -1.34153205, -1.33935183, -1.337089, -1.33474369, -1.33231604, -1.32980622, -1.32721436, -1.32454064, -1.32178521, -1.31894824, -1.31602992, -1.31303042, -1.30994993, -1.30678863, -1.30354672, -1.3002244, -1.29682188, -1.29333937, -1.28977708, -1.28613522, -1.28241404, -1.27861374, -1.27473458, -1.27077678, -1.2667406, -1.26262628, -1.25843407, -1.25416424, -1.24981704, -1.24539275, -1.24089164, -1.23631399, -1.23166007, -1.22693018, -1.2221246, -1.21724364, -1.21228759, -1.20725677, -1.20215147, -1.19697202, -1.19171874, -1.18639194, -1.18099196, -1.17551914, -1.1699738, -1.16435629, -1.15866696, -1.15290616, -1.14707424, -1.14117156, -1.13519849, -1.1291554, -1.12304265, -1.11686063, -1.11060972, -1.1042903, -1.09790276, -1.09144749, -1.08492491, -1.07833539, -1.07167937, -1.06495723, -1.05816941, -1.05131631, -1.04439836, -1.03741599, -1.03036962, -1.0232597, -1.01608665, -1.00885093, -1.00155298, -0.99419325, -0.9867722, -0.97929027, -0.97174794, -0.96414566, -0.95648391, -0.94876316, -0.94098389, -0.93314657, -0.92525169, -0.91729974, -0.90929121, -0.90122658, -0.89310636, -0.88493106, -0.87670116, -0.86841719, -0.86007965, -0.85168905, -0.84324592, -0.83475077, -0.82620413, -0.81760653, -0.8089585, -0.80026056, -0.79151326, -0.78271713, -0.77387273, -0.76498058, -0.75604125, -0.74705529, -0.73802324, -0.72894567, -0.71982313, -0.71065619, -0.70144541, -0.69219137, -0.68289462, -0.67355576, -0.66417534, -0.65475396, -0.64529219, -0.63579061, -0.62624981, -0.61667039, -0.60705292, -0.59739801, -0.58770625, -0.57797824, -0.56821457, -0.55841585, -0.54858269, -0.53871569, -0.52881546, -0.51888261, -0.50891775, -0.4989215, -0.48889447, -0.47883729, -0.46875056, -0.45863493, -0.448491, -0.43831941, -0.42812078, -0.41789574, -0.40764493, -0.39736897, -0.38706849, -0.37674414, -0.36639656, -0.35602637, -0.34563422, -0.33522075, -0.3247866, -0.31433241, -0.30385884, -0.29336652, -0.28285611, -0.27232825, -0.26178359, -0.25122278, -0.24064648, -0.23005533, -0.21944999, -0.20883112, -0.19819936, -0.18755538, -0.17689983, -0.16623336, -0.15555664, -0.14487033, -0.13417508, -0.12347155, -0.11276041, -0.10204231, -0.09131792, -0.08058789, -0.0698529, -0.05911359, -0.04837064, -0.0376247, -0.02687644, -0.01612653, -0.00537562, 0.00537562, 0.01612653, 0.02687644, 0.0376247, 0.04837064, 0.05911359, 0.0698529, 0.08058789, 0.09131792, 0.10204231, 0.11276041, 0.12347155, 0.13417508, 0.14487033, 0.15555664, 0.16623336, 0.17689983, 0.18755538, 0.19819936, 0.20883112, 0.21944999, 0.23005533, 0.24064648, 0.25122278, 0.26178359, 0.27232825, 0.28285611, 0.29336652, 0.30385884, 0.31433241, 0.3247866, 0.33522075, 0.34563422, 0.35602637, 0.36639656, 0.37674414, 0.38706849, 0.39736897, 0.40764493, 0.41789574, 0.42812078, 0.43831941, 0.448491, 0.45863493, 0.46875056, 0.47883729, 0.48889447, 0.4989215, 0.50891775, 0.51888261, 0.52881546, 0.53871569, 0.54858269, 0.55841585, 0.56821457, 0.57797824, 0.58770625, 0.59739801, 0.60705292, 0.61667039, 0.62624981, 0.63579061, 0.64529219, 0.65475396, 0.66417534, 0.67355576, 0.68289462, 0.69219137, 0.70144541, 0.71065619, 0.71982313, 0.72894567, 0.73802324, 0.74705529, 0.75604125, 0.76498058, 0.77387273, 0.78271713, 0.79151326, 0.80026056, 0.8089585, 0.81760653, 0.82620413, 0.83475077, 0.84324592, 0.85168905, 0.86007965, 0.86841719, 0.87670116, 0.88493106, 0.89310636, 0.90122658, 0.90929121, 0.91729974, 0.92525169, 0.93314657, 0.94098389, 0.94876316, 0.95648391, 0.96414566, 0.97174794, 0.97929027, 0.9867722, 0.99419325, 1.00155298, 1.00885093, 1.01608665, 1.0232597, 1.03036962, 1.03741599, 1.04439836, 1.05131631, 1.05816941, 1.06495723, 1.07167937, 1.07833539, 1.08492491, 1.09144749, 1.09790276, 1.1042903, 1.11060972, 1.11686063, 1.12304265, 1.1291554, 1.13519849, 1.14117156, 1.14707424, 1.15290616, 1.15866696, 1.16435629, 1.1699738, 1.17551914, 1.18099196, 1.18639194, 1.19171874, 1.19697202, 1.20215147, 1.20725677, 1.21228759, 1.21724364, 1.2221246, 1.22693018, 1.23166007, 1.23631399, 1.24089164, 1.24539275, 1.24981704, 1.25416424, 1.25843407, 1.26262628, 1.2667406, 1.27077678, 1.27473458, 1.27861374, 1.28241404, 1.28613522, 1.28977708, 1.29333937, 1.29682188, 1.3002244, 1.30354672, 1.30678863, 1.30994993, 1.31303042, 1.31602992, 1.31894824, 1.32178521, 1.32454064, 1.32721436, 1.32980622, 1.33231604, 1.33474369, 1.337089, 1.33935183, 1.34153205, 1.34362951, 1.34564409, 1.34757567, 1.34942412, 1.35118933, 1.35287119, 1.35446961, 1.35598447, 1.35741569, 1.35876318, 1.36002685, 1.36120663, 1.36230245, 1.36331423, 1.36424191, 1.36508544, 1.36584477, 1.36651985, 1.36711063, 1.36761708, 1.36803918, 1.36837688, 1.36863018, 1.36879905, 1.36888349], [7.02704983, 7.0266164, 7.02574932, 7.02444902, 7.0227153, 7.02054881, 7.01794889, 7.0149162, 7.01145075, 7.00755276, 7.00322267, 6.99846026, 6.99326641, 6.98764113, 6.98158509, 6.97509805, 6.9681807, 6.96083369, 6.95305746, 6.94485203, 6.93621782, 6.92715663, 6.91766755, 6.90775215, 6.89741042, 6.88664281, 6.87545088, 6.86383483, 6.85179558, 6.83933354, 6.82644963, 6.81314449, 6.79941925, 6.78527434, 6.77071088, 6.75572998, 6.74033229, 6.72451872, 6.70829059, 6.69164857, 6.67459377, 6.65712707, 6.63924959, 6.62096289, 6.60226762, 6.5831649, 6.56365651, 6.54374288, 6.52342624, 6.50270682, 6.48158638, 6.46006604, 6.43814735, 6.41583098, 6.39311959, 6.37001341, 6.34651465, 6.32262398, 6.29834362, 6.27367425, 6.24861851, 6.22317708, 6.19735152, 6.17114382, 6.14455575, 6.11758821, 6.09024364, 6.06252315, 6.03442873, 6.00596195, 5.9771248, 5.94791927, 5.91834692, 5.88840954, 5.85810866, 5.82744586, 5.79642423, 5.76504489, 5.73331027, 5.70122149, 5.668781, 5.63599123, 5.60285329, 5.56937008, 5.53554336, 5.5013758, 5.46686829, 5.43202372, 5.39684386, 5.36133116, 5.32548783, 5.28931587, 5.25281751, 5.21599541, 5.17885179, 5.14138798, 5.10360731, 5.06551201, 5.02710429, 4.98838659, 4.94936114, 4.91003038, 4.87039697, 4.8304627, 4.79023066, 4.74970285, 4.7088824, 4.66777128, 4.62637217, 4.58468818, 4.54272087, 4.50047333, 4.45794801, 4.41514802, 4.37207559, 4.32873359, 4.28512426, 4.24125091, 4.19711621, 4.15272194, 4.10807188, 4.06316802, 4.01801414, 3.97261202, 3.92696453, 3.88107546, 3.83494658, 3.78858123, 3.74198206, 3.69515218, 3.64809427, 3.60081187, 3.55330698, 3.50558249, 3.45764239, 3.40948891, 3.36112471, 3.31255356, 3.26377814, 3.21480109, 3.16562598, 3.11625548, 3.06669268, 3.01694048, 2.9670022, 2.91688163, 2.86658053, 2.81610291, 2.76545165, 2.71462919, 2.66363998, 2.61248623, 2.5611715, 2.50969845, 2.45807041, 2.40629117, 2.35436359, 2.3022908, 2.25007568, 2.19772178, 2.14523221, 2.09261075, 2.03985984, 1.98698369, 1.93398453, 1.88086613, 1.8276316, 1.7742845, 1.72082792, 1.66726521, 1.6135997, 1.55983471, 1.50597335, 1.45201895, 1.39797529, 1.34384459, 1.28963196, 1.23533894, 1.18097043, 1.12652887, 1.07201759, 1.0174408, 0.96280073, 0.90810115, 0.85334584, 0.79853768, 0.74368023, 0.68877704, 0.63383121, 0.57884653, 0.52382587, 0.4687728, 0.41369108, 0.35858405, 0.30345437, 0.24830649, 0.19314306, 0.13796764, 0.08278378, 0.02759504, 0.02759559, 0.08278445, 0.1379683, 0.1931435, 0.24830682, 0.30345493, 0.35858438, 0.41369153, 0.46877335, 0.52382609, 0.57884664, 0.63383121, 0.68877681, 0.74367978, 0.79853713, 0.85334517, 0.90810048, 0.96279973, 1.0174398, 1.07201725, 1.12652832, 1.18096999, 1.23533872, 1.2896314, 1.34384437, 1.39797429, 1.45201828, 1.50597257, 1.55983404, 1.61359925, 1.66726499, 1.72082792, 1.77428461, 1.82763182, 1.88086646, 1.93398464, 1.98698391, 2.03986061, 2.09261142, 2.1452331, 2.19772256, 2.25007635, 2.30229147, 2.35436448, 2.40629228, 2.45807141, 2.50969912, 2.56117205, 2.61248689, 2.66364064, 2.71462997, 2.76545198, 2.81610335, 2.86658119, 2.91688218, 2.96700309, 3.01694114, 3.0666929, 3.11625525, 3.16562587, 3.2148012, 3.26377803, 3.31255368, 3.36112493, 3.40948891, 3.45764239, 3.50558271, 3.55330665, 3.60081165, 3.64809449, 3.69515241, 3.74198228, 3.78858112, 3.83494636, 3.88107502, 3.92696431, 3.97261135, 4.01801292, 4.06316714, 4.10807055, 4.15272072, 4.19711488, 4.2412498, 4.28512326, 4.32873248, 4.37207437, 4.41514669, 4.4579469, 4.50047177, 4.5427192, 4.58468652, 4.62637106, 4.66777017, 4.7088814, 4.7497023, 4.7902301, 4.83046236, 4.87039675, 4.91003072, 4.94936148, 4.98838715, 5.02710507, 5.0655129, 5.10360854, 5.1413892, 5.17885268, 5.21599652, 5.25281918, 5.28931732, 5.32548927, 5.36133271, 5.39684542, 5.43202527, 5.46687007, 5.50137758, 5.5355458, 5.56937252, 5.60285562, 5.63599301, 5.66878311, 5.70122305, 5.7333116, 5.76504622, 5.79642556, 5.82744708, 5.85810922, 5.88841009, 5.91834781, 5.94792027, 5.97712591, 6.00596273, 6.03442962, 6.06252359, 6.09024409, 6.11758866, 6.14455598, 6.17114404, 6.19735152, 6.22317708, 6.2486184, 6.27367447, 6.29834351, 6.3226242, 6.34651487, 6.37001396, 6.39312003, 6.41583175, 6.43814779, 6.46006648, 6.48158704, 6.50270748, 6.5234268, 6.54374388, 6.56365728, 6.58316557, 6.60226807, 6.62096322, 6.63924982, 6.65712718, 6.67459388, 6.69164879, 6.70829081, 6.72451916, 6.74033274, 6.75573053, 6.77071155, 6.78527479, 6.79941958, 6.81314483, 6.82644996, 6.83933388, 6.85179602, 6.86383528, 6.87545132, 6.88664337, 6.89741053, 6.90775215, 6.91766766, 6.92715629, 6.93621793, 6.94485169, 6.95305724, 6.96083358, 6.9681807, 6.97509794, 6.98158498, 6.98764124, 6.99326641, 6.99846037, 7.00322256, 7.00755276, 7.01145075, 7.01491643, 7.01794911, 7.02054903, 7.02271574, 7.02444947, 7.02574976, 7.02661684, 7.02705016], [[10.0, 4.81627792280144e-16, 2.71e-14], [50.0, 8.404238782165891e-16, 1.355e-13], [100.0, 1.0661151516963978e-15, 2.71e-13], [150.0, 1.1094963332536267e-15, 4.065e-13], [200.0, 1.3407912354714803e-15, 5.42e-13], [223.0, 1.724327579819043e-15, 6.0433e-13]]];
+let g='';
+for(let i=0;i<3;i++){
+ const left=68+i*344,right=left+248,Y=v=>304-175*(v-[-1.5,0,-16][i])/[3,8,4][i];
+ g+=text(left-38,44,['Profile change','Total difference','Rounding discrepancy'][i],25,ink,'start','Georgia')+text(left-38,78,['Final minus initial  ×  10³','PDE reference  ·  error × 10⁹','Exact Heun  ·  log scale'][i],16);
+ for(let v of [[-1.5,0,1.5],[0,4,8],[-16,-15,-14,-13,-12]][i])g+=rule(left,Y(v),right,Y(v))+text(left-10,Y(v)+5,i===2?'1e'+v:v,14,ink,'end');
+ for(let k of (i===2?[10,100,223]:[-3,0,3]))g+=text(left+248*(i===2?(k-10)/213:(k+3)/6),330,k,15,ink,'middle');
+ g+=text(left+124,359,i===2?'Step':'Position',16,ink,'middle');
+ function plot(points,bound=false){
+  g+='<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+(bound?ink:green)+'" stroke-width="3" '+(bound?'stroke-dasharray="8 6"':'')+'/>';
+  if(i===2)for(let [x,y] of points)g+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="'+(bound?ink:green)+'"/>'
+ }
+ if(i<2)plot(data[i].map((v,k)=>[left+248*(k+.5)/400,Y(v)]));
+ if(i===1)plot([[left,Y(7.05)],[right,Y(7.05)]],true);
+ if(i===2)for(let j of [1,2])plot(data[2].map(row=>[left+248*(row[0]-10)/213,Y(Math.log10(row[j]))]),j===2);
+ g+=text(left-38,409,['400 cells  ·  223 steps','Peak   7.027 × 10⁻⁹','Final   1.724 × 10⁻¹⁵'][i],18,green)+text(left-38,437,['Instrumented C run','Dashed bound   7.05 × 10⁻⁹','Dashed budget   6.0433 × 10⁻¹³'][i],16)
+}
+chart('charts','Profile change, peak total difference 7.027e-9 and rounding discrepancy 1.724e-15.',465,g);
+for(let i=0;i<3;i++){
+ const plot=$('charts').querySelector('svg').cloneNode(true);
+ plot.setAttribute('viewBox',(i*344)+' 0 344 465');
+ $('smallCharts').appendChild(plot);
+}
+</script></html>
