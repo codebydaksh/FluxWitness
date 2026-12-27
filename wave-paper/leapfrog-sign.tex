@@ -1,0 +1,443 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,lmodern,microtype,booktabs,enumitem,graphicx,xcolor}
+\usepackage[hidelinks,pdfauthor={codebydaksh},pdftitle={When does the leapfrog wave scheme answer a push with a negative value?}]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{lemma}[theorem]{Lemma}\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}\newtheorem*{remark}{Remark}
+\newcommand{\Z}{\mathbb Z}\newcommand{\T}{\mathbb T}\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{\left|#1\right|}\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\lean}[1]{\texttt{\small #1}}
+\renewcommand{\Re}{\operatorname{Re}}\renewcommand{\Im}{\operatorname{Im}}
+\title{When does the leapfrog wave scheme\\ answer a push with a negative value?}
+\author{codebydaksh\\\small\url{https://github.com/codebydaksh/FluxWitness}}
+\date{27 December 2026. Draft for review, not peer reviewed}
+\begin{document}\maketitle
+
+\begin{abstract}
+The leapfrog scheme is the standard explicit scheme for the wave equation. We push one point of an infinite grid once, with constant weights in the stable range, and ask for the sign of all later values. They are never negative
+exactly when at most one direction is active, or exactly two are and the timestep is the largest stable one. In every other case there is a negative value at \emph{every} late step. Both statements are proved in the
+proof assistant Lean~4. On paper we prove more for the plane below the largest timestep: a negative value of size $1/n$ at distance $\sqrt n$, negative values again and again at one of four fixed points, and a number of negative
+points that grows like $n^2$. We also find the exact order of the sum of the absolute values: $n^{\max(1,m/2)}$ for $m$ active directions. This sum is the constant in the largest-value error bound of the scheme. So the sign
+decides when the simple bound holds, and from three directions on the loss is a power of $n$.
+\end{abstract}
+
+\section{The question and the answer}
+
+Let $a_1,\dots,a_d\ge0$ be weights with sum $S\le1$. On the grid $\Z^d$ let $P_{-1}=0$, let $P_0$ be $1$ at the origin and $0$ elsewhere, and
+\begin{equation}\label{eq:rec}
+P_{k+1}(x)=2(1-S)P_k(x)+\sum_{j=1}^d a_j\bigl[P_k(x+e_j)+P_k(x-e_j)\bigr]-P_{k-1}(x).
+\end{equation}
+This is the leapfrog scheme for $u_{tt}=\sum c_j^2u_{x_jx_j}$ with $a_j=(c_j\,\Delta t/h_j)^2$, pushed once at one point. The condition $S\le1$ is the stable (CFL) range, and $S=1$ is the largest timestep. Direction $j$ is
+\emph{active} if $a_j>0$, and $m$ is the number of active directions. We call the weights \emph{good} if $m\le1$, or if $m=2$ and $S=1$. All other weights in the range are \emph{bad}.
+
+\begin{theorem}[Lean: \lean{nonneg\_iff}]\label{thm:class}
+$P_k(x)\ge0$ for all $k\ge0$ and all $x$ if and only if the weights are good.
+\end{theorem}
+
+\begin{theorem}[Lean: \lean{negative\_every\_late}, \lean{bad\_every\_late}]\label{thm:late}
+If the weights are bad, there is a $K$ such that for every $k\ge K$ there is an $x$ with $P_k(x)<0$. This holds for arbitrary real weights as soon as two of them satisfy $a_i,a_j>0$ and $a_i+a_j<1$.
+\end{theorem}
+
+So in the stable range there are two kinds of weights only. Either no value is ever negative, or only finitely many steps are free of negative values.
+
+\begin{figure}[t]\centering\includegraphics[width=\linewidth]{response.pdf}
+\caption{The response $P_{40}$ in the plane. Blue is positive, red is negative, grey is zero. The colour shows the square root of the size.}\label{fig:response}\end{figure}
+
+The next two theorems are proved on paper only. We number the steps by $n=k+1$, since the values of $P_{n-1}$ add up to exactly $n$. All constants depend on the weights.
+
+\begin{theorem}[the plane below the largest timestep]\label{thm:plane}
+Let $d=2$, $a,b>0$ and $a+b<1$. There are $c,R>0$ with the following properties.
+\begin{enumerate}[label=(\alph*),nosep]
+\item For all large $n$ there is an $x$ with $\abs x\le R\sqrt n$ and $P_{n-1}(x)\le-c/n$.
+\item One of the four points $(0,0),(1,0),(0,1),(1,1)$ is negative at infinitely many steps, with bounded gaps.
+\item For all large $n$ at least $c\,n^2$ points $x$ have $P_{n-1}(x)\le-c/n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[the sum of the absolute values]\label{thm:sum}
+Let $\norm{P}_1=\sum_x\abs{P(x)}$. Then $\norm{P_{n-1}}_1\ge n$, with equality for all $n$ exactly in the good cases. For $m\le2$ it is at most $Cn$. For $m\ge3$ it lies between $c\,n^{m/2}$ and $C\,n^{m/2}$.
+\end{theorem}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Active directions & Below the largest timestep & At the largest timestep\\\midrule
+0 or 1 & never negative, sum $n$ & never negative, sum $n$\\
+2 & \textbf{negative at every late step}, sum of order $n$ & never negative, sum $n$\\
+$m\ge3$ & \textbf{negative at every late step}, sum of order $n^{m/2}$ & the same as below it\\\bottomrule
+\end{tabular}
+\end{center}
+
+\paragraph{Why the sign matters.} Every rounding error and every method error of a computation is a push. If no response is negative, errors add up with the factor $n$ and nothing worse, in the largest error over all points. This is how the
+positivity in one dimension is used in the verified C program of Boldo and others~\cite{boldo}. Section~\ref{sec:error} shows that $\norm{P_{n-1}}_1$ is the exact constant, so Theorems~\ref{thm:class} and~\ref{thm:sum} say where that argument works, and what is lost elsewhere.
+
+\paragraph{What is known and what may be new.} The good cases are known (Section~\ref{sec:good}). Closed formulas for $P_k$ are known as well (Section~\ref{sec:related}), and single negative values can be read off from published examples on trees. We found no earlier statement of
+the bad cases, of Theorem~\ref{thm:late}, or of Theorem~\ref{thm:plane}. The rate $n^{m/2}$ in Theorem~\ref{thm:sum} is the one to expect from the theory of Fourier multipliers. The search has gaps, listed in Section~\ref{sec:related}, and no expert has confirmed
+that anything here is new.
+
+\section{Two tools}
+
+\paragraph{The transform.} Let $\cos\omega(\xi)=1-\sum_ja_j(1-\cos\xi_j)$ with $\omega\in[0,\pi]$. Each $P_k$ is $0$ outside a finite set, so \eqref{eq:rec} gives
+\begin{equation}\label{eq:F}
+\sum_xP_{n-1}(x)\,e^{-ix\cdot\xi}=M_n(\xi):=\frac{\sin n\omega(\xi)}{\sin\omega(\xi)},\qquad P_{n-1}(x)=\frac1{(2\pi)^d}\int_{\T^d}e^{ix\cdot\xi}M_n(\xi)\,d\xi .
+\end{equation}
+$M_n$ is a polynomial in $\cos\omega$ (Chebyshev, second kind), so it is also defined where $\sin\omega=0$, and $\abs{M_n}\le n$ everywhere. At $\xi=0$ it is $n$, which is the sum of all values. Where $\sin\omega\ne0$,
+\begin{equation}\label{eq:grad}
+\partial_j\omega=\frac{a_j\sin\xi_j}{\sin\omega}.
+\end{equation}
+So the critical points of $\omega$ there have $\xi_j\in\{0,\pi\}$ for all active $j$. At such a point the second derivatives of $\omega$ form the diagonal matrix with entries $a_j\cos\xi_j/\sin\omega$.
+
+\begin{lemma}[two directions are enough]\label{lem:reduce}
+Let $i\ne j$. Added up over all coordinates except $x_i$ and $x_j$, the values $P_k$ are the values of the scheme in the plane with the weights $a_i,a_j$. If the weights are bad, there are $i\ne j$ with $a_i,a_j>0$ and $a_i+a_j<1$.
+\end{lemma}
+\begin{proof}
+Add up \eqref{eq:rec}. For $l\ne i,j$ the two shifts in direction $l$ do not change the sum, so they add $2a_l$ to the factor $2(1-S)$. The result is \eqref{eq:rec} in the plane. For the second statement: bad weights have $m\ge2$. If $m=2$, then $S<1$. If $m\ge3$, any two
+active weights add up to less than $S\le1$.
+\end{proof}
+
+A negative sum has a negative term. So it is enough to prove Theorem~\ref{thm:late} in the plane with $a,b>0$ and $a+b<1$. Three angles in $(0,\pi)$ appear everywhere. They are the values of $\omega$ at the corners $(\pi,0)$, $(0,\pi)$, $(\pi,\pi)$:
+\[ \cos A=1-2a,\qquad\cos B=1-2b,\qquad\cos C=1-2a-2b . \]
+
+\section{The good cases}\label{sec:good}
+
+\begin{theorem}[Lean: \lean{planePush\_square}]\label{thm:squares}
+Let $d=2$, $a,b\ge0$ and $a+b=1$. Let $\rho$ be the rotation of the plane with cosine $\sqrt a$ and sine $\sqrt b$. Let $U$ be the matrix by which $\rho$ acts on the homogeneous polynomials of degree $k$ in $X,Y$, in the basis
+$\binom kj^{1/2}X^jY^{k-j}$, $0\le j\le k$. Then
+\[ P_k(i+j-k,\,i-j)=U_{ij}^2\quad(0\le i,j\le k),\qquad\text{and }P_k=0\text{ at all other points.} \]
+\end{theorem}
+\begin{proof}
+Let $z,w$ stand for the unit shifts in the two directions, and $T=a(z+z^{-1})+b(w+w^{-1})$. By \eqref{eq:rec} with $S=1$, $P_k$ is the list of coefficients of $Q_k$, where $Q_0=1$, $Q_1=T$, $Q_{k+1}=TQ_k-Q_{k-1}$. Put
+$D=\operatorname{diag}(1,w/z)$ and $D'=\operatorname{diag}(z,1/w)$. The matrix $\rho D\rho^{T}D'$ has determinant $1$, and its trace is
+\[ \sum_{i,j}\rho_{ij}^2D_jD'_i=a(z+z^{-1})+b(w^{-1}+w)=T . \]
+A $2\times2$ matrix with determinant $1$ and trace $T$ has eigenvalues $\lambda,\lambda^{-1}$ with $\lambda+\lambda^{-1}=T$. On the polynomials of degree $k$ its trace is $\lambda^k+\lambda^{k-2}+\dots+\lambda^{-k}$, which satisfies the recurrence of $Q_k$. So this trace is $Q_k$. In the given basis
+$\rho$ acts by an orthogonal matrix $U$, the matrix $\rho^T$ by $U^T$, and $D,D'$ act diagonally, by $(w/z)^{k-j}$ and $z^iw^{-(k-i)}$. Therefore
+\[ Q_k=\sum_{i,j}U_{ij}^2\,z^{\,i+j-k}\,w^{\,i-j}. \qedhere\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:class}, good cases]
+For $m=2$ this is Theorem~\ref{thm:squares}; inactive coordinates stay $0$. For $m=1$ with weight $a$ add the values of the plane with weights $a$, $1-a$ up over the second coordinate and use Lemma~\ref{lem:reduce}. For $m=0$ the values are $k+1$ at the origin.
+\end{proof}
+
+None of this is new. The numbers $U_{ij}^2$ are the transition probabilities of a spin $k/2$ under a rotation. For $a+b=1$ they are the creation rates of random domino tilings of the Aztec diamond, by Cohn, Elkies and Propp \cite[Prop.~2 and~23]{CEP} and Boutillier and others \cite[Prop.~21]{BBCCR}. In
+one dimension there are proofs by Ekhad and Zeilberger~\cite{EZ}, Koepf and Schmersau~\cite{KS} and Grinshpan~\cite{G}.
+
+\section{A negative value at every late step}\label{sec:late}
+
+This section proves Theorem~\ref{thm:late}. It is the proof that Lean has checked, in the words of ordinary analysis. By Lemma~\ref{lem:reduce} we are in the plane with $a,b>0$ and $a+b<1$. The idea: add the values of one late step up with a weight that is never negative, and find a negative total.
+
+For complex $c,c'$ with positive real part and for a corner $(\alpha,\beta)\in\{0,\pi\}^2$ let
+\[
+G_n(c,c';\alpha,\beta)=\sum_{x\in\Z^2}\cos(\alpha x_1)\cos(\beta x_2)\,e^{-cq_1-c'q_2}\,P_{n-1}(x),\qquad q_1=\frac{x_1^2}{an},\quad q_2=\frac{x_2^2}{bn}.
+\]
+The cosines are only signs. Write $V_\Theta(c)=\bigl(1+2ic/\sin\Theta\bigr)^{-1/2}$ and $\overline V_\Theta(c)=\bigl(1-2ic/\sin\Theta\bigr)^{-1/2}$, principal roots.
+
+\begin{lemma}[Lean: \lean{slow\_sum}, \lean{corner\_sum}]\label{lem:limits}
+Let $n\to\infty$ with $c,c'$ and $\varepsilon>0$ fixed. Then $G_n(\varepsilon,\varepsilon;0,0)\to\dfrac1{2\varepsilon}$, and up to an error that tends to $0$
+\begin{align*}
+G_n(c,c';\pi,0)&=\tfrac1{2i\sin A}\bigl[e^{inA}\,V_A(c)\overline V_A(c')-e^{-inA}\,\overline V_A(c)V_A(c')\bigr],\\
+G_n(c,c';0,\pi)&=\tfrac1{2i\sin B}\bigl[e^{inB}\,\overline V_B(c)V_B(c')-e^{-inB}\,V_B(c)\overline V_B(c')\bigr],\\
+G_n(c,c';\pi,\pi)&=\tfrac1{2i\sin C}\bigl[e^{inC}\,V_C(c)V_C(c')-e^{-inC}\,\overline V_C(c)\overline V_C(c')\bigr].
+\end{align*}
+\end{lemma}
+\begin{proof}
+A Gaussian is a superposition of waves: $e^{-cy^2}=(4\pi c)^{-1/2}\int_\R e^{-\eta^2/4c}\cos(\eta y)\,d\eta$. Added up against waves, $P_{n-1}$ gives $M_n$. So
+\begin{equation}\label{eq:dual}
+G_n(c,c';\alpha,\beta)=\frac1{4\pi\sqrt c\sqrt{c'}}\iint e^{-\eta_1^2/4c-\eta_2^2/4c'}\,M_n\Bigl(\alpha+\tfrac{\eta_1}{\sqrt{an}},\,\beta+\tfrac{\eta_2}{\sqrt{bn}}\Bigr)d\eta_1d\eta_2 .
+\end{equation}
+
+\emph{The three corners with $\omega=\Theta\in(0,\pi)$.} At the point in \eqref{eq:dual}
+\[
+\cos\omega=\cos\Theta+\sigma a\bigl(1-\cos\tfrac{\eta_1}{\sqrt{an}}\bigr)+\tau b\bigl(1-\cos\tfrac{\eta_2}{\sqrt{bn}}\bigr),
+\]
+with $(\sigma,\tau)=(1,-1)$, $(-1,1)$, $(1,1)$ at $(\pi,0)$, $(0,\pi)$, $(\pi,\pi)$. Hence $n(\cos\omega-\cos\Theta)\to\frac12(\sigma\eta_1^2+\tau\eta_2^2)$, so $n\omega=n\Theta-(\sigma\eta_1^2+\tau\eta_2^2)/(2\sin\Theta)+o(1)$, and
+\[
+M_n-\frac{1}{\sin\Theta}\sin\Bigl(n\Theta-\frac{\sigma\eta_1^2+\tau\eta_2^2}{2\sin\Theta}\Bigr)\to0
+\]
+for every $\eta$. The difference is at most $C(1+\abs\eta^2)$: if $\abs{\cos\omega-\cos\Theta}\le\frac14\sin^2\Theta$, then $\sin\omega\ge\frac12\sin\Theta$ and $\abs{M_n}\le2/\sin\Theta$. Otherwise $n\le2\abs\eta^2/\sin^2\Theta$, because $n\abs{\cos\omega-\cos\Theta}\le\frac12\abs\eta^2$, and
+$\abs{M_n}\le n$. By dominated convergence $M_n$ may be replaced by the sine in \eqref{eq:dual}. Written with exponentials, this leaves integrals $\int e^{-(1/4c\,\pm\,i/2\sin\Theta)\eta^2}d\eta$, which are $\bigl(\pi/(\frac1{4c}\pm\frac i{2\sin\Theta})\bigr)^{1/2}$. Divided by $(4\pi c)^{1/2}$
+they are $V_\Theta(c)$ and $\overline V_\Theta(c)$.
+
+\emph{The corner $(0,0)$.} Put $\beta=1/4\varepsilon$ and use polar coordinates $\eta=\rho(\cos\theta,\sin\theta)$. It is enough to show that for each $\theta$
+\[
+I_n(\theta)=\int_0^\infty e^{-\beta\rho^2}M_n\,\rho\,d\rho\ \to\ 1,\qquad\abs{I_n(\theta)}\le C ,
+\]
+since then \eqref{eq:dual} tends to $\frac{1}{4\pi\varepsilon}\cdot2\pi$. Along the ray, $\cos n\omega$ is a polynomial in $\cos\omega$ with derivative $nM_n$. So
+\[
+\frac{d}{d\rho}\cos n\omega=nM_n\frac{d}{d\rho}\cos\omega=-M_nE,\qquad E=\sqrt{an}\cos\theta\,\sin\frac{\rho\cos\theta}{\sqrt{an}}+\sqrt{bn}\sin\theta\,\sin\frac{\rho\sin\theta}{\sqrt{bn}} .
+\]
+From $\abs{y-\sin y}\le\abs y^3$ we get $\abs{\rho-E}\le(\frac1a+\frac1b)\rho^3/n$. One integration by parts gives
+\[
+I_n(\theta)=1-2\beta\int_0^\infty\rho e^{-\beta\rho^2}\cos(n\omega)\,d\rho+\int_0^\infty e^{-\beta\rho^2}M_n(\rho-E)\,d\rho .
+\]
+The last integrand is at most $C\rho^3e^{-\beta\rho^2}$, because $\abs{M_n}\le n$, and it tends to $0$ for every $\rho>0$, because $\abs{M_n}/n\le1/(n\sin\omega)$ and $n\omega$ grows like $\sqrt n\rho$. So the last integral tends to $0$. In the first, $\cos n\omega-\cos(\sqrt n\rho)\to0$ for every
+$\rho$, and the integral with $\cos(\sqrt n\rho)$ tends to $0$ by the Riemann--Lebesgue lemma. The bound $C$ is clear from the same estimates.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:late}]
+Let
+\[
+h(u)=\tfrac12(3\sin u-\sin^3u)=\tfrac98\sin u+\tfrac18\sin3u,\qquad g(u)=\tfrac12(3\cos u-\cos^3u)=\tfrac98\cos u-\tfrac18\cos3u .
+\]
+Since $\frac12(3v-v^3)$ stays in $[-1,1]$ for $v\in[-1,1]$, both functions stay between $-1$ and $1$. For $\varepsilon\in(0,1]$ and with the signs $s=(-1)^{x_1}$, $t=(-1)^{x_2}$ put
+\[
+W(x)=e^{-\varepsilon(q_1+q_2)}\Bigl(1-s\,h\bigl(nA+\tfrac12\sin A\,(q_1-q_2)\bigr)\Bigr)\Bigl(1+st\,g\bigl(nC+\tfrac12\sin C\,(q_1+q_2)\bigr)\Bigr)\ \ge0 .
+\]
+Multiply out and write $h$ and $g$ with exponentials. Since $s^2=1$, the sum $\sum_xW(x)P_{n-1}(x)$ becomes a sum of a fixed number of terms $e^{i\varphi_n}G_n$ with real $\varphi_n$ and constant factors. We look at each corner for large $n$. A constant $C_0$ may depend on $a,b$ and not on $\varepsilon$.
+
+\emph{Corner $(0,0)$.} This is $G_n(\varepsilon,\varepsilon;0,0)\to\frac1{2\varepsilon}$.
+
+\emph{Corner $(\pi,0)$, first harmonic.} The term is $-\frac98\Im\bigl[e^{inA}G_n(c,\bar c;\pi,0)\bigr]$ with $c=\varepsilon-\frac i2\sin A$. Here $1-2ic/\sin A=-2i\varepsilon/\sin A$. So $\overline V_A(c)$ and $V_A(\bar c)$ are conjugate to each other, both have absolute value $(\sin A/2\varepsilon)^{1/2}$, and their
+product is $\sin A/2\varepsilon$. The two other factors have $\abs{1+2ic/\sin A}\ge2$ and are at most $1$. By Lemma~\ref{lem:limits}, $e^{inA}G_n=\frac i2\cdot\frac1{2\varepsilon}+O(1)$, and the term is
+\[ -\frac9{16}\cdot\frac1{2\varepsilon}+O(1),\qquad\abs{O(1)}\le C_0 . \]
+
+\emph{Corner $(\pi,\pi)$, first harmonic.} The term is $\frac98\Re\bigl[e^{inC}G_n(c,c;\pi,\pi)\bigr]$ with $c=\varepsilon-\frac i2\sin C$. Now $\overline V_C(c)^2=i\sin C/2\varepsilon$, and the term is again $-\frac9{16}\cdot\frac1{2\varepsilon}+O(1)$.
+
+\emph{Third harmonics at these two corners.} Here $c$ has imaginary part $\mp\frac32\sin\Theta$, and $1\pm2ic/\sin\Theta$ has real part $4$ or $-2$. All factors $V$ are at most $1$, and the terms are $O(1)$.
+
+\emph{Corner $(0,\pi)$.} The terms come from products of a harmonic $j\in\{\pm1,\pm3\}$ of $h$ and a harmonic $l\in\{\pm1,\pm3\}$ of $g$. They have
+$c=\varepsilon-\frac i2(j\sin A+l\sin C)$, $c'=\varepsilon-\frac i2(-j\sin A+l\sin C)$, and contain the products $\overline V_B(c)V_B(c')$ and $V_B(c)\overline V_B(c')$. In both products the real parts of the two numbers under the roots differ by $2l\sin C/\sin B\ne0$. So one of these numbers is at least $\sin C/\sin B$ in absolute value. The other is at
+least $2\varepsilon/\sin B$, by its imaginary part. The terms are at most $C_0\varepsilon^{-1/2}$.
+
+\emph{Total.} For all large $n$
+\[
+\sum_xW(x)P_{n-1}(x)\ \le\ \Bigl(1-\frac9{16}-\frac9{16}\Bigr)\frac1{2\varepsilon}+C_0\bigl(1+\varepsilon^{-1/2}\bigr)=-\frac1{16\,\varepsilon}+C_0\bigl(1+\varepsilon^{-1/2}\bigr).
+\]
+Fix $\varepsilon$ so small that this is negative. Then for every large $n$ the sum is negative. As $W\ge0$, some $P_{n-1}(x)$ is negative.
+\end{proof}
+
+\begin{remark}
+The number $\frac98$ decides. With $\sin$ and $\cos$ in place of $h$ and $g$ the total is $(1-\frac12-\frac12)/2\varepsilon=0$, and nothing follows. The functions $h,g$ are slightly flatter waves with the same bounds and a larger first harmonic.
+Phase~9c of the Lean project has another proof for infinitely many steps, by a sum over all times and a logarithm.
+\end{remark}
+\begin{proof}[Proof of Theorem~\ref{thm:class}, bad cases]
+Theorem~\ref{thm:late}.
+\end{proof}
+
+\section{The plane in more detail}\label{sec:plane}
+
+Let $a,b>0$ and $a+b<1$. The following formula describes $P_{n-1}$ at distance $\sqrt n$. Put $s=(-1)^{x_1}$, $t=(-1)^{x_2}$ and
+\[
+p=q_2-q_1=\frac1n\Bigl(\frac{x_2^2}b-\frac{x_1^2}a\Bigr),\qquad q=q_1+q_2=\frac1n\Bigl(\frac{x_1^2}a+\frac{x_2^2}b\Bigr).
+\]
+\begin{lemma}\label{lem:asym}
+Fix $R$. Uniformly for $\abs x\le R\sqrt n$, as $n\to\infty$, $2\pi n\sqrt{ab}\;P_{n-1}(x)=L_n(x)+O(n^{-1/2})$ with
+\[
+L_n(x)=1+s\sin\!\bigl(nA-\tfrac p2\sin A\bigr)+t\sin\!\bigl(nB+\tfrac p2\sin B\bigr)-st\cos\!\bigl(nC+\tfrac q2\sin C\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Since $a+b<1$, $\sin\omega=0$ only at $\xi=0$. Take a smooth partition of unity on $\T^2$, even in $\xi$, with small neighbourhoods of the four corners, and write $M_n=(e^{in\omega}-e^{-in\omega})/(2i\sin\omega)$ in \eqref{eq:F}. By $\xi\mapsto-\xi$ the integral with $-\omega$ is the complex conjugate of the one
+with $\omega$. So away from $\xi=0$ each piece is the imaginary part of the piece with $e^{in\omega}/\sin\omega$. The phase is $n(\omega+\xi\cdot x/n)$ with $\abs x/n\le Rn^{-1/2}$.
+
+\emph{Away from the four corners} $\nabla\omega$ is bounded away from $0$ by \eqref{eq:grad}, and so is the gradient of $\omega+\xi\cdot x/n$ for large $n$. Two integrations by parts give $O(n^{-2})$.
+
+\emph{Near $\xi_*\in\{(\pi,0),(0,\pi),(\pi,\pi)\}$} the matrix $H$ of second derivatives of $\omega$ is
+\[ \operatorname{diag}(-a,b)/\sin A,\qquad\operatorname{diag}(a,-b)/\sin B,\qquad\operatorname{diag}(-a,-b)/\sin C . \]
+The phase has one critical point near $\xi_*$, at $\xi_*-H^{-1}x/n+O(\abs x^2/n^2)$, and $n$ times the phase is there
+\[ n\omega(\xi_*)+x\cdot\xi_*-\tfrac1{2n}x^TH^{-1}x+O(n^{-1/2}). \]
+Stationary phase with the parameter $x/n$ \cite[Thm.~7.7.6]{H} gives the factor $\frac{2\pi}n\abs{\det H}^{-1/2}e^{i\pi\operatorname{sgn}H/4}$, up to a relative error $O(n^{-1/2})$. Now $\abs{\det H}^{-1/2}=\sin\omega(\xi_*)/\sqrt{ab}$ cancels the factor $1/\sin\omega$. The signatures are $0$, $0$, $-2$. The factor $e^{ix\cdot\xi_*}$ is
+$s$, $t$, $st$. Taking imaginary parts gives the last three terms of $L_n$.
+
+\emph{Near $0$} use $u=(2\sqrt a\sin\frac{\xi_1}2,2\sqrt b\sin\frac{\xi_2}2)$. Then $\abs u^2=2(1-\cos\omega)$, so $\abs u=2\sin\frac\omega2$ and $\abs u\,d\abs u=\sin\omega\,d\omega$. With $u=\abs u(\cos\theta,\sin\theta)$ we get
+\[ \frac{d\xi}{\sin\omega}=J(\omega,\theta)\,d\omega\,d\theta,\qquad J\text{ smooth up to }\omega=0,\quad J(0,\theta)=\tfrac1{\sqrt{ab}} . \]
+For fixed $\theta$ the phase $\pm n\omega+\xi(\omega,\theta)\cdot x$ has first derivative $\pm n+O(\sqrt n)$ in $\omega$ and higher derivatives $O(\sqrt n)$. One integration by parts gives a boundary term at $\omega=0$, which is $\pm\frac i{n\sqrt{ab}}(1+O(n^{-1/2}))$, and an integral. In this integral the part with the
+derivative of $J$ and of the cutoff is $O(n^{-2})$ after a second integration by parts, and the part with the second derivative of the phase is $O(\sqrt n/n^2)$. Subtract the two signs, divide by $2i$ and integrate over $\theta$: the result is $\frac{2\pi}{n\sqrt{ab}}(1+O(n^{-1/2}))$. After division by $(2\pi)^2$ this is the term $1$ in $L_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:plane}(a)]
+When $p$ runs over $[0,1]$, the angle $nA-\frac p2\sin A$ runs over an interval of length $\ell=\frac12\sin A<\pi$. Some point of it has distance at least $\ell/2$ from all multiples of $\pi$. So there is a $p\in[0,1]$, depending on $n$, with
+$\abs{\sin(nA-\frac p2\sin A)}\ge c_0:=\sin(\frac14\sin A)>0$. Choose the sign $s$ so that the second term of $L_n$ is at most $-c_0$, and $t$ so that the third is at most $0$. Then choose $q\in[1,q_1]$, $q_1=1+4\pi/\sin C$, with $st\cos(nC+\frac q2\sin C)=1$. The four terms add up to at
+most $1-c_0+0-1=-c_0$.
+
+Since $0\le p\le q$, the equations $x_1^2=\frac{na}2(q-p)$, $x_2^2=\frac{nb}2(q+p)$ have real solutions, with $x_1^2+x_2^2\le nq_1$. Replace them by nearest integers of the chosen parities. This moves each coordinate by at most $1$ and changes $p$ and $q$ by $O(n^{-1/2})$. By Lemma~\ref{lem:asym} with $R=2+\sqrt{q_1}$,
+$P_{n-1}(x)\le-c_0/(4\pi n\sqrt{ab})$ for all large $n$.
+\end{proof}
+
+This is a second proof of Theorem~\ref{thm:late}. It gives the place and the size as well, and uses stationary phase. It ends at $a+b=1$, as it must: there $C=\pi$ and $\sin C=0$, and the last term can no longer be moved to $-1$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:plane}(b)]
+At the four points $p,q=O(1/n)$, so $L_n$ is $L_{st}=1+sX+tY-stZ$ up to $O(1/n)$, with $X=\sin nA$, $Y=\sin nB$, $Z=\cos nC$. For all real $X,Y,Z$
+\begin{equation}\label{eq:id1}
+\frac14\sum_{(s,t)}\ \prod_{(s',t')\ne(s,t)}L_{s't'}=1-X^2-Y^2-Z^2-2XYZ .
+\end{equation}
+The mean over $n$ of each square is $\frac12$, since $2A,2B,2C$ are not multiples of $2\pi$. The mean of $XYZ$ is $0$: it is a combination of terms $\cos n(\pm A\pm B\pm C)$, and none of these angles is a multiple of $2\pi$, because for $a+b<1$
+\begin{equation}\label{eq:nores}
+\cos(A\pm B)-\cos C=4ab\mp4\sqrt{ab(1-a)(1-b)}\ne0 .
+\end{equation}
+So the mean of \eqref{eq:id1} is $-\frac12$, and some $L_{st}$ is negative for some $n$. Fix this $(s,t)$. Let $\Gamma$ be the closure of $\{n(A,B,C):n\in\Z\}$ in $(\R/2\pi\Z)^3$. It is a compact group. For some $\delta>0$ the set $\{L_{st}<-\delta\}$ is open in $\Gamma$ and not empty. Its translates by the multiples
+of $(A,B,C)$ cover $\Gamma$, and finitely many of them suffice. So the times $n$ with $L_{st}<-\delta$ have bounded gaps. Lemma~\ref{lem:asym} finishes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:plane}(c)]
+\emph{1. Points at distance $\varepsilon n$.} Put $v=x/n$ with $\abs v\le\varepsilon$. Let $\xi_j$ and $H_j$, $j=A,B,C$, be the corners and matrices from Lemma~\ref{lem:asym}. Near $\xi_j$ the phase $\omega+v\cdot\xi$ has one critical point $\xi_j+z_j(v)$. Let $F_j(v)=\omega(\xi_j+z_j(v))+v\cdot z_j(v)$. Then
+$\nabla F_j=z_j$, $z_j(0)=0$ and $D^2F_j(0)=-H_j^{-1}$. As in Lemma~\ref{lem:asym}, but with the exact critical values,
+\[
+2\pi n\sqrt{ab}\,P_{n-1}(x)=1+sX+tY-stZ+O(\varepsilon)+O_\varepsilon(1/n),
+\]
+where now $X=\sin nF_A(v)$, $Y=\sin nF_B(v)$, $Z=\cos nF_C(v)$. At the three corners the leading factor changes by $O(\varepsilon)$. At $0$ the phase has first derivative $n(\pm1+O(\varepsilon))$ and second derivative $O(\varepsilon n)$ in $\omega$, which changes the result by a factor $1+O(\varepsilon)$ and terms $O(\varepsilon/n)$, $O(1/n^2)$ before the multiplication by $n$.
+
+\emph{2. Blocks.} Group the points as $x=2y+e$ with $y\in\Z^2$, $e\in\{0,1\}^2$, and replace $v$ by $2y/n$ in $X,Y,Z$ for all four points of a block. Since $\abs{\nabla F_j}=O(\varepsilon)$, this costs $O(\varepsilon)+O(1/n)$. Each pair of signs occurs once in a block. With the weights
+$w_{st}=(1-sX)(1-tY)(1+stZ)\in[0,8]$,
+\begin{equation}\label{eq:id2}
+\tfrac14\sum_{s,t}w_{st}\,(1+sX+tY-stZ)=1-X^2-Y^2-Z^2-2XYZ .
+\end{equation}
+
+\emph{3. The mean over a patch.} The right side of \eqref{eq:id2} is $-\frac12$ plus a combination of terms $\cos nF$ with $F$ one of $2F_A$, $2F_B$, $2F_C$, $\pm F_A\pm F_B\pm F_C$. We have
+\[
+D^2F_A(0)=\sin A\,\operatorname{diag}(\tfrac1a,-\tfrac1b),\quad D^2F_B(0)=-\sin B\,\operatorname{diag}(\tfrac1a,-\tfrac1b),\quad D^2F_C(0)=\sin C\,\operatorname{diag}(\tfrac1a,\tfrac1b).
+\]
+So no $D^2F(0)$ is $0$: in the mixed cases the first two add up to a multiple of $\operatorname{diag}(\frac1a,-\frac1b)$, and $\sin C\ne0$. Choose a direction outside the kernels of these finitely many matrices. At a small multiple $v_0$ of it, with $\abs{v_0}<\varepsilon$, every $\nabla F$ is not $0$ and shorter than
+$\pi/2$. On a small patch around $v_0$ each $F$ then has a coordinate $l$ with $\abs{e^{2i\partial_lF}-1}\ge\kappa>0$. Let $\beta\ge0$ be a smooth function, not $0$, with support inside the patch. In $\sum_y\beta(2y/n)e^{inF(2y/n)}$ one step of $y$ in direction $l$ multiplies the exponential by
+$r_y=e^{2i\partial_lF+O(1/n)}$. Replace each exponential by its difference with the next one, divided by $r_y-1$, and sum by parts. The quotients $\beta/(r_y-1)$ change by $O(1/n)$ per step, so the sum is $O(n)$, while $\sum_y\beta(2y/n)$ has order $n^2$.
+
+\emph{4. Conclusion.} Choose $\varepsilon$ so small that the errors $O(\varepsilon)$ from steps 1 and 2 change the weighted mean by at most $\frac18$, then the patch, then $n$ large. The mean over the patch of $\beta\cdot\frac14\sum w_{st}\,2\pi n\sqrt{ab}\,P_{n-1}$ is then at most $-\frac14$ times the mean of $\beta$.
+Since $0\le w_{st}\le8$ and $n\abs{P_{n-1}}$ is bounded on the patch, a positive share of its points, whose number has order $n^2$, satisfies $P_{n-1}(x)\le-c/n$.
+\end{proof}
+
+By (c) and Theorem~\ref{thm:sum} the negative values in the plane add up to a sum of exact order $n$, the same order as the positive ones.
+
+\section{The sum of the absolute values}\label{sec:sum}
+
+The values add up to $n$, so $\norm{P_{n-1}}_1\ge n$, with equality exactly when no value is negative. By Theorem~\ref{thm:class} equality for all $n$ means good weights. This leaves the bad weights. Inactive directions play no role, so $d=m\ge2$.
+
+\subsection*{Three and more directions}
+\emph{Upper bound.} By \eqref{eq:F}, $\norm{P_{n-1}}_2^2\le(2\pi)^{-m}\int\sin^{-2}\omega$. The function $\sin\omega$ vanishes only at $\xi=0$ and, if $S=1$, at $(\pi,\dots,\pi)$, and is at least a constant times the distance to these points. The integral is finite because $m>2$. The support of $P_{n-1}$ has $O(n^m)$ points, and
+Cauchy--Schwarz gives $\norm{P_{n-1}}_1\le Cn^{m/2}$.
+
+\emph{Lower bound.} At $\xi_*=(\pi,0,\dots,0)$ we have $\cos\omega=1-2a_1\in(-1,1)$ and an invertible matrix $H_*$ of second derivatives. Let $\chi\ge0$ be smooth, not $0$, with support in a ball $U$ around $\xi_*$, so small that on $U$ $\sin\omega\ne0$ and $\norm{D^2\omega-H_*}\le\frac12\norm{H_*^{-1}}^{-1}$. Let $Q_n$ have the transform $\chi M_n$.
+
+(i) $\norm{Q_n}_\infty\le C_1n^{-m/2}$. With $\psi=\chi/\sin\omega$ we need $I(x)=\int\psi e^{i(n\omega+x\cdot\xi)}d\xi=O(n^{-m/2})$ uniformly in $x$. We have
+\[
+\abs{I(x)}^2=\int e^{ix\cdot\eta}\Bigl(\int\psi(\xi+\eta)\psi(\xi)\,e^{in[\omega(\xi+\eta)-\omega(\xi)]}\,d\xi\Bigr)d\eta .
+\]
+On the convex set $U$ the gradient in $\xi$ of $\omega(\xi+\eta)-\omega(\xi)$ has length at least $c\abs\eta$, and its higher derivatives are at most $C\abs\eta$. Repeated integration by parts bounds the inner integral by $C(1+n\abs\eta)^{-m-1}$, and integration over $\eta$ gives $\abs{I(x)}^2\le C'n^{-m}$. The point $x$
+has dropped out.
+
+(ii) $\norm{Q_n}_2^2$ has a positive limit. It is $(2\pi)^{-m}\int\chi^2\,\frac{1-\cos2n\omega}{2\sin^2\omega}d\xi$. In the part with $\cos2n\omega$ a ball of radius $r$ around $\xi_*$ contributes $O(r^m)$. Outside it $\nabla\omega\ne0$ on $U$, and one integration by parts gives $O_r(1/n)$. Let $n\to\infty$ and then $r\to0$.
+
+By (i) and (ii), $\norm{Q_n}_1\ge\norm{Q_n}_2^2/\norm{Q_n}_\infty\ge c_1n^{m/2}$ for large $n$. Finally $Q_n$ is the convolution of $P_{n-1}$ with a fixed absolutely summable function, the inverse transform of $\chi$. So $\norm{P_{n-1}}_1\ge c\,n^{m/2}$ for large $n$, and for the other $n$ by $\norm{P_{n-1}}_1\ge n$ with a smaller $c$.\qed
+
+\subsection*{Two directions}
+Let $a,b>0$, $a+b<1$. We show $\norm{P_{n-1}}_1\le Cn$. The estimate above loses $\sqrt{\log n}$ here, so we cut the frequencies into shells. All points with $P_{n-1}(x)\ne0$ satisfy $\abs x\le n$, which are $O(n^2)$ points.
+
+\emph{Two easy parts.} Cut $M_n$ off smoothly to $\abs\xi\ge r_0$, or to $\abs\xi\le1/n$. In both cases the $L^2$ norm is bounded, in the second because $\abs{M_n}\le n$ on an area $O(n^{-2})$. By Cauchy--Schwarz the sum of the absolute values over $\abs x\le n$ is $O(n)$.
+
+\emph{Shells.} Cut off smoothly to $\abs\xi$ of size $r=2^{-i}$, for $1/n\lesssim r\le r_0$, and call the inverse transform $f_r$. On the shell $M_n=A_re^{in\omega}-A_re^{-in\omega}$ with $\abs{\partial^jA_r}\le C_jr^{-1-j}$. We treat both terms alike. The shell has area $O(r^2)$, so $\norm{f_r}_2=O(1)$. Let
+\[
+D=\operatorname{diag}(\tfrac1a,\tfrac1b),\qquad W(x)=\frac{x^TDx}{n^2}-1,\qquad\delta=r^2+\frac1{nr}.
+\]
+Multiplication by $W$ becomes the operator $-n^{-2}\operatorname{div}(D\nabla)-1$ on the transform. Its leading term is $A_r$ times
+\[
+\nabla\omega^TD\,\nabla\omega-1=\frac{a\sin^2\xi_1+b\sin^2\xi_2-\sin^2\omega}{\sin^2\omega}=O(r^2).
+\]
+Indeed, with $y_j=1-\cos\xi_j$ the numerator is $-ay_1^2-by_2^2+(ay_1+by_2)^2=O(r^4)$. The other terms are $\frac1n(\abs{D^2\omega}\abs{A_r}+\abs{\nabla\omega}\abs{\nabla A_r})=O(\frac1{nr^2})$ and $\frac1{n^2}\abs{D^2A_r}=O(\frac1{n^2r^3})$. Over the area $r^2$ this gives $\norm{Wf_r}_2=O(\delta)$, because $nr\gtrsim1$.
+
+So $f_r$ sits near the ellipse $W=0$. For $0<\theta\le1$ there are $O(n^2\theta+n)$ points with $\abs W\le\theta$, since they lie in an elliptic ring of width $O(n\theta)$. For larger $\theta$ count all $O(n^2)$ points. Summing over $\theta=2^i\delta$ and using $n^2\delta\ge n/r\gtrsim n$,
+\[
+\sum_{\abs x\le n}\frac1{1+W^2/\delta^2}=O(n^2\delta),\qquad
+\sum_{\abs x\le n}\abs{f_r}\le\Bigl(\norm{f_r}_2^2+\delta^{-2}\norm{Wf_r}_2^2\Bigr)^{1/2}O(n\sqrt\delta)=O(n\sqrt\delta).
+\]
+Finally $\sqrt\delta\le r+(nr)^{-1/2}$, and both terms have bounded sums over the shells $r=2^{-i}\gtrsim1/n$.\qed
+
+\begin{figure}[t]\centering\includegraphics[width=.66\linewidth]{growth.pdf}
+\caption{The absolute sum divided by $n$. For two directions at the largest timestep it is $1$. For two directions below it stays bounded. For three directions it grows like $\sqrt n$.}\label{fig:growth}\end{figure}
+
+\section{What this means for error bounds}\label{sec:error}
+
+Let $e_n$ be the error of a computation with the scheme after $n$ steps on the infinite grid, and let $\rho_k$ be the new error made in the step from $k,k+1$ to $k+2$: $e_{k+2}=\mathcal Se_{k+1}-e_k+\rho_k$, where $\mathcal S$ is the step of \eqref{eq:rec} without the last term.
+
+\begin{proposition}\label{prop:error}
+If $\abs{e_0}\le E_0$, $\abs{e_1}\le E_1$ and $\abs{\rho_k}\le F$ everywhere, then for $n\ge1$, at every point,
+\[
+\abs{e_n}\le\norm{P_{n-1}}_1E_1+\norm{P_{n-2}}_1E_0+\Bigl(\,\sum_{k=0}^{n-2}\norm{P_k}_1\Bigr)F .
+\]
+Each of the three factors is the best possible one. For all $n$ they are $n$, $n-1$ and $\frac{n(n-1)}2$ exactly when the weights are good.
+\end{proposition}
+\begin{proof}
+By linearity $e_n=P_{n-1}*e_1-P_{n-2}*e_0+\sum_{k=0}^{n-2}P_{n-2-k}*\rho_k$, with $P_{-1}=0$. This gives the bound. It is reached at one point by choosing the signs of $e_1$, $e_0$ or $\rho_k$ equal to those of the reflected kernel. The last statement is Theorem~\ref{thm:sum}.
+\end{proof}
+
+At a fixed time $\mathcal T=n\Delta t$ a starting velocity $v$ with $\abs v\le1$ gives $e_1=\Delta t\,v$, so the worst largest value is $\Delta t\,\norm{P_{n-1}}_1$. In the good cases this is $\mathcal T$. In the plane below the largest timestep it is at most $C\mathcal T$. In three directions it grows like $\mathcal T\sqrt n$, while the wave equation itself keeps
+$\abs{u}\le\mathcal T$, by Kirchhoff's formula. So on fine grids the scheme loses a factor of order $\sqrt n$ for the worst rough data. This does not contradict its convergence for smooth data, and says nothing about the energy norm.
+
+\paragraph{Verified programs.} In the good cases the project behind this paper carries the bound through to programs that run, in binary64 arithmetic, with every rounding counted. All of it is proved in Lean.
+\begin{itemize}[nosep]
+\item \emph{A string with fixed ends} (\lean{wave\_error}, \lean{wave\_exists}, \lean{wave\_unique}). For smooth data, every stable timestep and at most $2^{24}$ steps, every computed value is finite and within an explicit distance of the exact solution. The exact solution exists and is unique.
+\item \emph{A periodic sheet at the largest timestep} (\lean{membrane\_error}). The same kind of bound. By Theorem~\ref{thm:class} the method of proof cannot be used below the largest timestep, and not for three active directions.
+\item \emph{One run without any condition} (\lean{stored\_membrane\_run}). For $1024$ stored starting values of a standing wave and every number of steps up to $1000$, all values are within $2.1\times10^{-9}$ of the exact wave. The scheme is exact for this wave, so the run tests the rounding part.
+\end{itemize}
+These theorems are about Lean's logical model of \lean{Float}. The compiler and the processor are trusted.
+
+\section{What Lean has checked}\label{sec:lean}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}\toprule
+Statement & Proof & Lean name\\\midrule
+Theorem~\ref{thm:class} & Lean & \lean{nonneg\_iff}\\
+Theorem~\ref{thm:late} & Lean & \lean{negative\_every\_late}, \lean{bad\_every\_late}\\
+Only two kinds of weights & Lean & \lean{often\_nonneg\_iff}\\
+Theorem~\ref{thm:squares}, in the notation of factorials & Lean & \lean{planePush\_square}, \lean{respond\_weights}\\
+Lemma~\ref{lem:limits} & Lean & \lean{slow\_sum}, \lean{corner\_sum}\\
+Theorem~\ref{thm:plane}, Lemma~\ref{lem:asym} & paper & \\
+Theorem~\ref{thm:sum}, bad weights & paper & \\
+Proposition~\ref{prop:error}, bound in the good cases & Lean & \lean{wave\_stable}, \lean{leapfrog\_stable}\\
+Proposition~\ref{prop:error}, the rest & paper & \\\bottomrule
+\end{tabular}
+\end{center}
+
+The proof of Theorem~\ref{thm:late} is the folder \lean{phase10}, about $1500$ lines in five files. There is no \lean{sorry} and no added axiom. The theorems use only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. All files were replayed with Lean's own checker, and the four main theorems of the folder were exported and checked by a separate kernel,
+\lean{nanoda} ($53{,}228$ declarations). A reader still has to compare the definition of $P_k$ in Lean, \lean{gridPush} in \lean{phase9b}, with \eqref{eq:rec}. It is six lines long.
+
+The paper proofs were tested, not verified: \lean{checks.py} next to this paper compares every numbered result with the scheme itself. It proves the identities \eqref{eq:id1} and \eqref{eq:id2} by exact evaluation, and tests the rest for several weights. For example, for $a=b=\frac14$ the absolute sum divided by $n$ is $1.124$, $1.117$, $1.114$ at $n=100,400,1000$, and for three weights
+$\frac13$ the sum divided by $n^{3/2}$ is $0.500$, $0.477$, $0.461$ at $n=30,60,120$.
+
+\section{Related work}\label{sec:related}
+
+\paragraph{The sign.} Friedrichs and Lewy asked in the late 1920s whether another discretisation of the wave equation in two dimensions keeps its solution positive. Szeg\H o proved what they needed in 1933. Scott and Sokal~\cite{SS} tell the story and prove much more, for other kernels. For the scheme \eqref{eq:rec} the positive cases are known from
+combinatorics and from the theory of special functions, see Section~\ref{sec:good}. In one dimension the fact is used, as an axiom, in the verified C program of Boldo and others~\cite{boldo}.
+
+\paragraph{Negative values in print.} Cohen and Pagliacci~\cite{CP} solve the same recurrence, at the largest timestep, on a tree where every point has $D$ neighbours. They do not discuss the sign. But their worked example contains it: in our notation it gives $P_2=\frac4D-1$ at the origin, which is negative for $D\ge5$.
+
+\paragraph{Closed formulas.} In electromagnetics $P_k$ is known as the discrete Green's function of the scalar wave equation. Vazquez and Parini~\cite{VP} gave a closed formula in 1999. We know it from Mirhadi and others~\cite{MSA}, whose equations (6) and (7) are \eqref{eq:rec} in three dimensions, and checked it against
+\eqref{eq:rec} at two steps. Jeng~\cite{J} has a formula for the full Maxwell system, quoted by Stefa\'nski~\cite{St}. Rospsha and Kastner~\cite{RK} count paths in one dimension. The papers \cite{MSA} and \cite{St} say nothing about the sign of $P_k$.
+Discrete Bessel functions describe schemes with one-sided time differences~\cite{BSS}, which behave differently.
+
+\paragraph{Growth.} The growth of difference schemes in the largest-value norm is a classical subject, see the book by Brenner, Thom\'ee and Wahlbin~\cite{BTW}. We do not claim that Theorem~\ref{thm:sum} is new.
+
+\paragraph{Gaps in our reading.} We could not read \cite{VP}, \cite{J}, \cite{BTW} and Kastner's paper~\cite{K}. Of \cite{RK} we saw only the abstract, the introduction and the conclusions. An expert may know the negative cases, or find them easy.
+
+\section{Limits and open questions}
+
+The grid is infinite, the weights are constant in space and time, and there is one push with nothing before it. A wall reflects a push upside down, so near walls negative values appear in the good cases too. A negative value does not mean that the scheme is unstable or inaccurate.
+\begin{enumerate}[nosep]
+\item How large is $K$ in Theorem~\ref{thm:late}? For weights $\frac1{1000},\frac1{1000}$ the first negative value comes at step $57$. Exact runs suggest that very few steps are without one after that.
+\item Is there one constant $C$ in Theorem~\ref{thm:sum} for all weights in the plane? The largest value in our tests was $1.34\,n$. It came from weights just below the largest timestep, with $1-S$ close to $5/n^2$, and hardly depended on the ratio $a:b$.
+\item What share of the points is negative in the limit?
+\item \emph{Networks.} Replace the grid by a graph where every point has $D$ neighbours, with equal weights $1/D$. The value at the origin after two steps is $\frac4D-1$, so $D\le4$ is necessary for a response that is never negative. The line and the square grid have this property. On the tree with $D=3$ an exact run
+shows negative values from step $4$ on. Which graphs have it?
+\end{enumerate}
+
+\section*{Use of AI tools}
+GPT (OpenAI) and Claude Opus (Anthropic) did most of the mathematical and technical work, under the direction of the author. GPT proposed the statement of Theorem~\ref{thm:class}, the reduction to the plane and the proof by stationary phase. Claude found the proof in Section~\ref{sec:late}, wrote the Lean proofs and this text, and checked the paper proofs. The
+other arguments grew out of reviews by both. The author set the goals, approved each step and is responsible for the content. A check by an AI tool is not a review by an expert. The theorems marked Lean do not have to be trusted because of who wrote them.
+
+\begin{thebibliography}{99}\small\setlength\itemsep{1pt}
+\bibitem{BSS} A. Ba\v si\'c, L. Smajlovi\'c, Z. \v Sabanac, \emph{Discrete Bessel functions and discrete wave equation}, 2023. arXiv:2306.14656.
+\bibitem{boldo} S. Boldo, F. Cl\'ement, J.-C. Filli\^atre, M. Mayero, G. Melquiond, P. Weis, \emph{Wave equation numerical resolution: a comprehensive mechanized proof of a C program}, J. Automated Reasoning 50 (2013), 423--456. arXiv:1112.1795.
+\bibitem{BBCCR} C. Boutillier, J. Bouttier, G. Chapuy, S. Corteel, S. Ramassamy, \emph{Dimers on rail yard graphs}, 2017. arXiv:1504.05176.
+\bibitem{BTW} P. Brenner, V. Thom\'ee, L. B. Wahlbin, \emph{Besov spaces and applications to difference methods for initial value problems}, Lecture Notes in Math. 434, Springer, 1975.
+\bibitem{CP} J. M. Cohen, M. Pagliacci, \emph{Explicit solutions for the wave equation on homogeneous trees}, Adv. Appl. Math. 15 (1994), 390--403.
+\bibitem{CEP} H. Cohn, N. Elkies, J. Propp, \emph{Local statistics for random domino tilings of the Aztec diamond}, Duke Math. J. 85 (1996). arXiv:math/0008243.
+\bibitem{EZ} S. B. Ekhad, D. Zeilberger, \emph{A high-school algebra, wallet-sized proof, of the Bieberbach conjecture (after L. Weinstein)}, 1993. arXiv:math/9307209.
+\bibitem{G} A. Grinshpan, \emph{A note on Chebyshev polynomials and finite difference wave equation}, Contemp. Math. 428 (2007), 57--60.
+\bibitem{H} L. H\"ormander, \emph{The analysis of linear partial differential operators I}, Springer, 1983.
+\bibitem{J} S.-K. Jeng, \emph{An analytical expression for 3-D dyadic FDTD-compatible Green's function in infinite free space via z-transform and partial difference operators}, IEEE Trans. Antennas Propag. 59 (2011), 1347--1355.
+\bibitem{K} R. Kastner, \emph{A multidimensional Z-transform evaluation of the discrete finite difference time domain Green's function}, IEEE Trans. Antennas Propag. 54 (2006), 1215--1222.
+\bibitem{KS} W. Koepf, D. Schmersau, \emph{Weinstein's functions and the Askey--Gasper identity}, 1996. arXiv:math/9603217.
+\bibitem{MSA} S. Mirhadi, M. Soleimani, A. Abdolali, \emph{An FFT-based approach in acceleration of discrete Green's function method for antenna analysis}, Progress In Electromagnetics Research M 29 (2013), 17--28.
+\bibitem{RK} N. Rospsha, R. Kastner, \emph{Closed form FDTD-compatible Green's function based on combinatorics}, J. Comput. Phys. 226 (2007), 798--817.
+\bibitem{SS} A. D. Scott, A. D. Sokal, \emph{Complete monotonicity for inverse powers of some combinatorially defined polynomials}, Acta Math. 213 (2014), 323--392. arXiv:1301.2449.
+\bibitem{St} T. P. Stefa\'nski, \emph{Implementation of FDTD-compatible Green's function on heterogeneous CPU-GPU parallel processing system}, Progress In Electromagnetics Research 135 (2013), 297--316.
+\bibitem{VP} J. Vazquez, C. G. Parini, \emph{Discrete Green's function formulation of FDTD method for electromagnetic modelling}, Electronics Letters 35 (1999), 554--555.
+\end{thebibliography}
+\end{document}
