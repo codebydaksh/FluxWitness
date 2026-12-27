@@ -1,5 +1,5 @@
 # Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 9c proofs, then checks the Lean solver against the C program.
+# Builds the frozen RC2 proofs and the Phase 2 to 10 proofs, then checks the Lean solver against the C program.
 name: clean-build
 on:
   push:
@@ -206,6 +206,20 @@ jobs:
         run: |
           python3 check_classification.py
           python3 measure_certified.py
+      - name: Phase 10, build
+        working-directory: phase10
+        run: |
+          set -o pipefail
+          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase10-build.log"
+      - name: Phase 10, axiom audit
+        working-directory: phase10
+        run: |
+          set -o pipefail
+          lake env lean Phase10Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase10-axioms.log"
+          python3 ../checks/axioms.py --self-test
+          python3 ../checks/axioms.py Phase10Audit.lean "$GITHUB_WORKSPACE/phase10-axioms.log"
+      - name: Phase 10, exact test
+        run: python3 phase10/check_every_late.py
       - name: Independent checks, leanchecker and nanoda
         run: |
           set -o pipefail

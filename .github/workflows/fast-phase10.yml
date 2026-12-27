@@ -1,0 +1,36 @@
+# The short test of phase10, for work on the branch. It downloads only the Mathlib files that are needed and builds only what phase10 uses.
+# The full test of everything stays in clean-build.yml.
+name: fast-phase10
+on:
+  push:
+    branches: [phase-10]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  phase10:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      # The earlier phases do not change here, so their compiled files are kept between runs. The key changes with every change in them.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            rc2/lean/.lake
+            phase*/.lake
+            !phase10/.lake
+          key: phase10-${{ hashFiles('rc2/lean/**/*.lean', 'rc2/lean/lake-manifest.json', 'rc2/lean/lean-toolchain', 'phase2/*.lean', 'phase3/*.lean', 'phase4/*.lean', 'phase5/*.lean', 'phase6/*.lean', 'phase7/*.lean', 'phase9/*.lean', 'phase9b/*.lean', 'phase9c/*.lean') }}
+      - name: Build and check
+        run: |
+          set -o pipefail
+          bash phase10/fast_check.sh 2>&1 | tee fast-phase10.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fast-phase10-log
+          path: fast-phase10.log

@@ -79,13 +79,15 @@ To cite the software, use [CITATION.cff](CITATION.cff). To cite a result, use th
 ## Results by phase
 
 <details>
-<summary>Waves · Phases 9, 9b and 9c</summary>
+<summary>Waves · Phases 9, 9b, 9c and 10</summary>
 
 **Phase 9 result.** The floating-point string solver has a total error bound in the maximum norm. The method error is second order. It rests on a machine-checked proof that, on an infinite line, the scheme never answers a push with a negative value. That fact was known, but the earlier Coq verification of this scheme had to leave it as an axiom. See [phase9/README.md](phase9/README.md).
 
 **Phase 9b result.** The wave equation in **two dimensions**. On an infinite grid, at the largest stable timestep, the usual five-point scheme never answers a push with a negative value: every value is a square times a positive number. Just below that timestep this fails, and in three or more dimensions it fails also at the largest timestep, in both cases for every ratio of the directions. It gives a total error theorem, in the largest error over all points, for a floating-point solver. The positive half was known: it is the creation rate of random domino tilings of the Aztec diamond. See [phase9b/README.md](phase9b/README.md).
 
 **Phase 9c result.** The complete answer to a question about the standard wave scheme, in **every number of dimensions**: when is its response to one push, on an infinite grid, never negative? In the CFL range, exactly when at most one direction is active, or exactly two are and the timestep is the largest one. In every other case it turns negative at infinitely many times. We found no earlier statement of the negative half. See [phase9c/README.md](phase9c/README.md).
+
+**Phase 10 result.** In every one of those other cases the response has a negative value at **every late step**, not only at infinitely many. The proof is a new one and looks at one step at a time. See [phase10/README.md](phase10/README.md).
 
 </details>
 
@@ -129,6 +131,7 @@ To cite the software, use [CITATION.cff](CITATION.cff). To cite a result, use th
 | `phase9/` | The wave equation: a string with fixed ends |
 | `phase9b/` | The wave equation in two dimensions, and a sharper bound for the string |
 | `phase9c/` | The complete classification of nonnegative responses, in every dimension |
+| `phase10/` | In all other cases: a negative value at every late step |
 | `checks/` | Independent proof checks: script and recorded log |
 | `figures/` | Research illustrations, animation and original heat figures |
 | `publication-source/` | Figure generation script and source publication materials |
