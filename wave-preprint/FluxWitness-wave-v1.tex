@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,lmodern,booktabs,enumitem}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks,pdfauthor={codebydaksh},pdftitle={Sign changes and sharp norm bounds for the leapfrog wave equation}]{hyperref}
+\newtheorem{theorem}{Theorem}\newtheorem{cor}[theorem]{Corollary}\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\Z}{\mathbb Z}\newcommand{\T}{\mathbb T}\newcommand{\R}{\mathbb R}
+\newcommand{\abs}[1]{\left|#1\right|}\newcommand{\norm}[1]{\left\|#1\right\|}
+\setlength\parskip{2pt}
+\title{\vspace{-14mm}Sign changes and sharp norm bounds for the leapfrog wave equation}
+\author{codebydaksh}\date{27 December 2026. Preprint v1.0\vspace{-4mm}}
+\begin{document}\maketitle
+
+\begin{abstract}
+For the standard leapfrog impulse on an infinite rectangular lattice, we classify the fixed nonnegative weights in the CFL range for which the response stays nonnegative. In every other case some site is negative at every sufficiently late step. With two positive weights of sum less than one, at least $cn^2$ sites have value at most $-c'/n$ at step $n-1$ for all large $n$. With $m$ active directions the absolute sum has order $n^{\max(1,m/2)}$. Constants may depend on the weights. The classification, including negativity at arbitrarily late steps, is formalised in Lean 4. The stronger claims have analytic proofs only. This preprint has not been peer reviewed.
+\end{abstract}
+
+\section*{1. Statements}
+Let $a_1,\dots,a_d\ge 0$ and $S=\sum a_j\le 1$. On $\Z^d$ let $P_{-1}=0$, $P_0=\delta_0$ and
+\begin{equation}\label{eq:rec}
+P_{k+1}(x)=2(1-S)P_k(x)+\sum_j a_j\bigl[P_k(x+e_j)+P_k(x-e_j)\bigr]-P_{k-1}(x).
+\end{equation}
+This is the leapfrog scheme for the wave equation, with $a_j=(c_j\,\Delta t/h_j)^2$, pushed once at one point. Let $m$ be the number of $j$ with $a_j>0$.
+Call the weights \emph{good} if $m\le1$, or if $m=2$ and $S=1$. All other weights are \emph{bad}.
+
+\begin{theorem}[Lean: \texttt{nonneg\_iff}, \texttt{eventually\_nonneg\_iff}]\label{thm:class}
+If the weights are good, then $P_k\ge0$ everywhere for all $k$. If they are bad, then for every $K$ there are $k\ge K$ and $x$ with $P_k(x)<0$.
+\end{theorem}
+
+\begin{theorem}[every late step]\label{thm:late}
+If the weights are bad, there is $K$ such that for \emph{every} $k\ge K$ there is $x$ with $P_k(x)<0$. In the plane, $d=2$, with $a,b>0$ and $a+b<1$, there are $c,R>0$ depending on
+$a,b$ only, such that for all large $n$ some $x$ with $\abs{x}\le R\sqrt n$ has $P_{n-1}(x)\le -c/n$.
+\end{theorem}
+
+\begin{theorem}[one site, bounded gaps]\label{thm:site}
+Let $d=2$, $a,b>0$, $a+b<1$. One of the four sites $(0,0),(1,0),(0,1),(1,1)$ is negative at infinitely many times, and the gaps between these times are bounded.
+\end{theorem}
+
+\begin{theorem}[growth]\label{thm:growth}
+Let $m\ge3$. There are $c,C>0$ with $c\,n^{m/2}\le\norm{P_{n-1}}_{\ell^1}\le C\,n^{m/2}$ for all $n\ge1$.
+\end{theorem}
+
+\noindent\textbf{The known nonnegative cases.} Inactive directions stay at coordinate zero on the support. For two active weights $a+b=1$, multiply the recurrence by $t^{k+1}$ and sum to obtain
+\[
+ \sum_{k\ge0}\sum_{i,j} P_k(i,j)u^iv^jt^{k+1}
+ =\frac{t}{1+t^2-t[a(u+u^{-1})+b(v+v^{-1})]}.
+\]
+With $\lambda=b/a$ this is the generating function of biased Aztec-diamond creation probabilities \cite[Remark 23, (99)]{BBCCR}. See also \cite[Propositions 2 and 23]{CEP}. Setting $v=1$ sums out one direction and gives the one-dimensional case, with endpoints by continuity. See \cite{G} for the Chebyshev approach. For $m=0$ one has $P_k=(k+1)\delta_0$. The negative implication of Theorem 1 follows from Theorem 2 below.
+\par
+\section*{2. Transform}
+Write $\cos\omega(\xi)=1-\sum_j a_j(1-\cos\xi_j)$ with $\omega\in[0,\pi]$. Since $P_k$ has finite support, \eqref{eq:rec} gives
+\begin{equation}\label{eq:F}
+\sum_x P_{n-1}(x)e^{-ix\cdot\xi}=\frac{\sin n\omega(\xi)}{\sin\omega(\xi)},\qquad P_{n-1}(x)=\frac1{(2\pi)^d}\int_{\T^d}e^{ix\cdot\xi}\,\frac{\sin n\omega}{\sin\omega}\,d\xi .
+\end{equation}
+Where $\sin\omega=0$ the quotient is defined by continuity: it is $n$ at $\omega=0$ and $(-1)^{n-1}n$ at $\omega=\pi$. So $\sum_xP_{n-1}(x)=n$, and the quotient is at most $n$ in absolute value everywhere. Where $\sin\omega\ne0$ we have $\partial_j\omega=a_j\sin\xi_j/\sin\omega$. So the critical points of $\omega$ there have all $\xi_j\in\{0,\pi\}$ for active $j$, and the
+Hessian is diagonal at them with entries $a_j\cos\xi_j/\sin\omega$.
+
+\smallskip
+\noindent\textbf{Reduction to the plane.} Let the weights be bad. Then there are two active directions $i\ne j$ with $a_i+a_j<1$. Add \eqref{eq:rec} up over all coordinates except $x_i,x_j$. Every other pair of
+shifts adds $2a_l$ to the central coefficient, so the sums satisfy \eqref{eq:rec} in the plane with weights $a_i,a_j$. A negative sum has a negative term. It is therefore enough to prove Theorem \ref{thm:late} in the plane.
+
+\section*{3. The plane at distance $\sqrt n$}
+Let $a,b>0$, $a+b<1$, and let $A,B,C\in(0,\pi)$ be the values of $\omega$ at $(\pi,0)$, $(0,\pi)$, $(\pi,\pi)$. So $\cos A=1-2a$, $\cos B=1-2b$, $\cos C=1-2a-2b$. For $x\in\Z^2$ put
+$s=(-1)^{x_1}$, $t=(-1)^{x_2}$,
+\[
+p=\frac1n\Bigl(\frac{x_2^2}{b}-\frac{x_1^2}{a}\Bigr),\qquad q=\frac1n\Bigl(\frac{x_1^2}{a}+\frac{x_2^2}{b}\Bigr).
+\]
+\begin{lemma}\label{lem:asym}
+Fix $a$, $b$ and $R$. Uniformly for $\abs{x}\le R\sqrt n$, as $n\to\infty$, $2\pi n\sqrt{ab}\;P_{n-1}(x)=L_n(x)+O(n^{-1/2})$ with
+\[
+L_n(x)=1+s\sin\!\bigl(nA-\tfrac p2\sin A\bigr)+t\sin\!\bigl(nB+\tfrac p2\sin B\bigr)-st\cos\!\bigl(nC+\tfrac q2\sin C\bigr).
+\]
+\end{lemma}
+\begin{proof}
+Since $a+b<1$, $\sin\omega=0$ only at $\xi=0$. Take a smooth partition of unity on $\T^2$ that is even in $\xi$, with small neighbourhoods of the four points, and write
+$\sin n\omega=(e^{in\omega}-e^{-in\omega})/2i$. The phases are $n(\pm\omega+\xi\cdot x/n)$ with $\abs{x}/n\le Rn^{-1/2}$. All constants depend on $a,b,R$ and the cutoffs only.
+
+\emph{Away from the four points} $\abs{\nabla\omega}$ is bounded below, and so is the gradient of $\pm\omega+\xi\cdot x/n$ for large $n$. Two integrations by parts give $O(n^{-2})$.
+
+\emph{Near $\xi_*\in\{(\pi,0),(0,\pi),(\pi,\pi)\}$} the Hessian $H$ of $\omega$ is
+\[\operatorname{diag}(-a,b)/\sin A,\qquad\operatorname{diag}(a,-b)/\sin B,\qquad\operatorname{diag}(-a,-b)/\sin C .\]
+ The perturbed phase
+$\omega+\xi\cdot x/n$ has one critical point near $\xi_*$, at $\xi_*-H^{-1}x/n+O(\abs{x}^2/n^2)$. There $n$ times the phase is
+\[
+n\omega(\xi_*)+x\cdot\xi_*-\tfrac1{2n}x^{T}H^{-1}x+O(n^{-1/2}).
+\]
+Stationary phase with parameters \cite[Thm.~7.7.6]{H}, with the parameter $x/n$ near $0$, gives the factor $\frac{2\pi}{n}\abs{\det H}^{-1/2}e^{i\pi\operatorname{sgn}H/4}$, and $1/\sin\omega$ cancels against $\abs{\det H}^{-1/2}=\sin\omega(\xi_*)/\sqrt{ab}$, up to relative errors $O(n^{-1/2})$.
+The signatures are $0,0,-2$. The phase $-\omega+\xi\cdot x/n$ gives the complex conjugate for $-x$. After \eqref{eq:F} is multiplied by $2\pi n\sqrt{ab}$, the three points give the last three terms of $L_n$.
+
+\emph{Near $0$} use $u=(2\sqrt a\sin\frac{\xi_1}2,\,2\sqrt b\sin\frac{\xi_2}2)$. Then $\abs{u}^2=2(1-\cos\omega)$, so $\abs{u}=2\sin\frac\omega2$ and $\abs{u}\,d\abs{u}=\sin\omega\,d\omega$. With $u=\abs{u}(\cos\theta,\sin\theta)$,
+\[
+\frac{d\xi}{\sin\omega}=J(\omega,\theta)\,d\omega\,d\theta,\qquad J\text{ smooth up to }\omega=0,\quad J(0,\theta)=\tfrac1{\sqrt{ab}} .
+\]
+For fixed $\theta$ the phase $\pm n\omega+\xi(\omega,\theta)\cdot x$ has $\omega$-derivative $\pm n+O(\sqrt n)$ and higher derivatives $O(\sqrt n)$. One integration by parts gives the boundary term at $\omega=0$, which is
+$\pm\frac{i}{n\sqrt{ab}}(1+O(n^{-1/2}))$, and a remaining integral. In it, the part with $\partial_\omega J$ is $O(n^{-2})$ after a second integration by parts, and the part with the second derivative of the phase is $O(n^{-3/2})$. Combining the two signs and integrating over $\theta$ gives $\frac{2\pi}{n\sqrt{ab}}(1+O(n^{-1/2}))$. This is the term $1$ in $L_n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem \ref{thm:late}]
+When $p$ runs over $[0,1]$, the angle $nA-\frac p2\sin A$ runs over an interval of length $\ell=\frac12\sin A<\pi$. Some point of it has distance at least $\ell/2$ from $\pi\Z$. So there is $p\in[0,1]$, depending on $n$, with
+\[
+\bigl|\sin(nA-\tfrac p2\sin A)\bigr|\ge c_0:=\sin(\tfrac14\sin A)>0 .
+\]
+Choose the sign $s$ so that the second term of $L_n$ is at most $-c_0$, and $t$ so that the third is at most $0$. Then choose $q\in[1,q_1]$, $q_1:=1+4\pi/\sin C$, with $st\cos(nC+\frac q2\sin C)=1$. The four terms add up to at most $1-c_0+0-1=-c_0$.
+Since $0\le p\le q$, the equations $x_1^2=\frac{na}2(q-p)$, $x_2^2=\frac{nb}2(q+p)$ have real solutions with $x_1^2+x_2^2\le nq_1$. Replace them by nearest integers with the chosen parities. This moves each coordinate by at most $1$ and changes $p$ and $q$ by $O(n^{-1/2})$. So Lemma
+\ref{lem:asym} applies with $R=2+\sqrt{q_1}$, and $P_{n-1}(x)\le-c_0/(4\pi n\sqrt{ab})$ for all large $n$.
+\end{proof}
+
+\noindent The proof stops working in the good case $a+b=1$, as it must: then $C=\pi$ and $\sin C=0$, the point $(\pi,\pi)$ is a second cone point, and the last term can no longer be moved to $-1$ by a choice of $x$.
+
+\begin{proof}[Proof of Theorem \ref{thm:site}]
+At the four sites $p,q=O(1/n)$, and $L_n$ becomes $L_{st}=1+sX+tY-stZ$ with $X=\sin nA$, $Y=\sin nB$, $Z=\cos nC$. For all real $X,Y,Z$,
+\[
+\frac14\sum_{(s,t)}\ \prod_{(s',t')\ne(s,t)}L_{s't'}=1-X^2-Y^2-Z^2-2XYZ .
+\]
+The mean over $n$ of each square is $\frac12$, since $A,B,C\in(0,\pi)$. The mean of $XYZ$ is $0$: it is a combination of $\cos n(\pm A\pm B\pm C)$, and none of these angles is a multiple of $2\pi$, because
+\[
+\cos(A\pm B)-\cos C=4ab\mp4\sqrt{ab(1-a)(1-b)}\ne0\quad\text{for } a+b<1 .
+\]
+So the mean of the right side is $-\frac12$, and for some $n$ some $L_{st}$ is negative. Fix this $(s,t)$. On the closure $G$ of $\{n(A,B,C):n\in\Z\}$ in $(\R/2\pi\Z)^3$, a compact group, the set $U=\{L_{st}<-\varepsilon\}$ is open and not empty for some $\varepsilon>0$.
+The multiples of $(A,B,C)$ are dense, so the translates of $U$ by them cover $G$, and finitely many suffice. Hence the times with $L_{st}<-\varepsilon$ have bounded gaps. Lemma \ref{lem:asym} finishes the proof.
+\end{proof}
+\noindent Neither theorem contains the other. In Theorem \ref{thm:late} the point moves with $n$. In Theorem \ref{thm:site} it does not, but not every time is covered.
+
+\section*{4. Growth in three and more directions}
+\begin{proof}[Proof of Theorem \ref{thm:growth}]
+Inactive directions play no role, so let $d=m\ge3$.
+
+\emph{Upper bound.} By \eqref{eq:F}, $\norm{P_{n-1}}_2^2\le(2\pi)^{-m}\int\sin^{-2}\omega$. The function $\sin\omega$ vanishes only at $\xi=0$ and, if $S=1$, at $(\pi,\dots,\pi)$, and it is bounded below by a multiple of the distance to these points. The
+integral is finite because $m>2$. The support of $P_{n-1}$ has $O(n^m)$ points. Cauchy--Schwarz gives the bound.
+
+\emph{Lower bound.} At $\xi_*=(\pi,0,\dots,0)$ we have $\cos\omega=1-2a_1\in(-1,1)$ and an invertible Hessian $H_*$. Let $\chi\ge0$ be smooth, not zero, and supported in a ball $U$ around $\xi_*$, read in $\R^m$, so small that $\sin\omega\ne0$ and
+$\norm{D^2\omega-H_*}\le\frac12\norm{H_*^{-1}}^{-1}$ on $U$. Let $Q_n$ have transform $\chi\,\sin n\omega/\sin\omega$.
+
+(i) $\norm{Q_n}_\infty\le C_1n^{-m/2}$. With $\psi=\chi/\sin\omega$ we need $I(x)=\int\psi e^{i(n\omega+x\cdot\xi)}d\xi=O(n^{-m/2})$, uniformly in $x\in\Z^m$. Now
+\[
+\abs{I(x)}^2=\int e^{ix\cdot\eta}\Bigl(\int\psi(\xi+\eta)\overline{\psi(\xi)}\,e^{in[\omega(\xi+\eta)-\omega(\xi)]}\,d\xi\Bigr)d\eta .
+\]
+On the convex set $U$ the $\xi$-gradient of $\omega(\xi+\eta)-\omega(\xi)$ has size at least $c\abs\eta$, and its higher derivatives are at most $C\abs\eta$. Repeated integration by parts bounds the inner integral by $C(1+n\abs\eta)^{-m-1}$. Integration over $\eta$
+gives $\abs{I(x)}^2\le C'n^{-m}$. The point $x$ has dropped out, so the bound is uniform.
+
+(ii) $\norm{Q_n}_2^2=(2\pi)^{-m}\int\chi^2\,\frac{1-\cos2n\omega}{2\sin^2\omega}\,d\xi\to\frac12(2\pi)^{-m}\int\chi^2\sin^{-2}\omega>0$, as follows. A ball of radius $\rho$ around $\xi_*$ contributes $O(\rho^m)$ to the integral with $\cos2n\omega$. Outside it $\nabla\omega\ne0$ on $U$, and one integration by parts gives $O_\rho(1/n)$. Let $n\to\infty$, then $\rho\to0$.
+
+From (i) and (ii), $\norm{Q_n}_1\ge\norm{Q_n}_2^2/\norm{Q_n}_\infty\ge c_1n^{m/2}$ for large $n$. Finally $Q_n=\check\chi*P_{n-1}$ with $\check\chi\in\ell^1$, so $\norm{P_{n-1}}_1\ge\norm{Q_n}_1/\norm{\check\chi}_1$. For the finitely many other $n$ use
+$\norm{P_{n-1}}_1\ge n$.
+\end{proof}
+
+\noindent\textbf{Consequences for $m\ge3$.} Since $\sum_xP_{n-1}(x)=n$, the sum of the absolute values of the negative terms is $\frac12(\norm{P_{n-1}}_1-n)$. It grows like $n^{m/2}$, and some value is at most $-c'n^{-m/2}$. This is a second proof of
+Theorem \ref{thm:late} for $m\ge3$.
+
+For starting displacement $0$ and starting velocity $g$ the scheme gives $u_n=\Delta t\,P_{n-1}*g$. Its norm as a map from bounded $g$ to bounded $u_n$ is exactly $\Delta t\norm{P_{n-1}}_1$. At a fixed time $T=n\Delta t$ this grows like $T\,n^{m/2-1}$. In three dimensions the wave
+equation itself has $\sup\abs{u(T)}\le T\sup\abs g$, by Kirchhoff's formula. So on the full grid the scheme loses a factor of order $\sqrt n$ in the largest-value norm, for the worst rough data. This does not contradict its convergence for smooth data. All this is about the largest-value norm. For $m=2$, $a+b<1$ the
+integral of $\sin^{-2}\omega$ diverges. With $\min(n,1/\sin\omega)^2$ in its place the same argument gives $\norm{P_{n-1}}_1=O(n\sqrt{\log n})$. Section 5 removes the logarithmic loss.
+
+\section*{5. Absolute mass and negative sites in the plane}
+\begin{theorem}[total size]\label{A} Let $a,b>0$ and $a+b\le1$. Then $n\le\norm{P_{n-1}}_1\le C\,n$ for all $n\ge1$.\end{theorem}
+\begin{theorem}[negative part]\label{B} Let $a,b>0$ and $a+b<1$. There are $c,c'>0$ such that for all large $n$ at least $c\,n^2$ points $x$ have $P_{n-1}(x)\le-c'/n$. Hence the negative values add up to a sum of exact order $n$.\end{theorem}
+\begin{cor} For $m$ active directions and $S\le1$, $\norm{P_{n-1}}_1$ has exact order $n^{\max(1,m/2)}$.\end{cor}
+\noindent For $m\le1$ and for $m=2$, $S=1$ the norm is exactly $n$, because $P\ge0$. The case $m\ge3$ is Theorem 4.
+
+\noindent\textbf{Meaning.} For starting displacement $0$ and starting velocity $g$, $u_n=\Delta t\,P_{n-1}*g$, so in the plane $\sup\abs{u_n}\le C\,n\Delta t\,\sup\abs g$ for all fixed weights in the CFL range. Below the largest timestep the worst-case loss relative to the signed sum is bounded for fixed weights. From three directions on it costs $n^{m/2-1}$.
+
+\subsection*{Proof of Theorem \ref{A}}
+The lower bound is $\sum_xP_{n-1}(x)=n$. For $a+b=1$ use $P\ge0$. Let $a+b<1$. The multiplier is $M=\sin n\omega/\sin\omega$, with $\abs M\le n$, and $\sin\omega=0$ only at $\xi=0$. Only $\abs x\le n$ matters, which is $O(n^2)$ points.
+
+\emph{Two easy parts.} Cut $M$ off to $\abs\xi\ge r_0$, or to $\abs\xi\le1/n$. In both cases the $L^2$ norm is bounded, in the second case because $n^2\cdot O(n^{-2})=O(1)$. By Parseval and Cauchy--Schwarz the $\ell^1$ norm on $\abs x\le n$ is $O(n)$.
+
+\emph{Shells.} Cut off smoothly to $\abs\xi\asymp r$, $r=2^{-i}$, $1/n\lesssim r\le r_0$, and call the inverse transform $f_r$. Write $M=(A_re^{in\omega}-A_re^{-in\omega})$ there, with $\abs{\partial^jA_r}\le C_jr^{-1-j}$, and treat both terms alike.
+The shell has area $O(r^2)$, so $\norm{f_r}_2=O(1)$. Let
+\[
+D=\operatorname{diag}(1/a,1/b),\qquad W(x)=\frac{x^TDx}{n^2}-1,\qquad \delta=r^2+\frac1{nr}.
+\]
+Multiplication by $W$ is the operator $-n^{-2}\operatorname{div}(D\nabla)-1$ on the transform. Its leading term is $A_r$ times
+\[
+\nabla\omega^TD\,\nabla\omega-1=\frac{a\sin^2\xi_1+b\sin^2\xi_2-\sin^2\omega}{\sin^2\omega}=O(r^2),
+\]
+since the two orders are $r^4$ and $r^2$. The other terms are $\frac1n(\abs{D^2\omega}\abs{A_r}+\abs{\nabla\omega}\abs{\nabla A_r})=O(\frac1{nr^2})$ and $\frac1{n^2}\abs{D^2A_r}=O(\frac1{n^2r^3})$. Over the area $r^2$ this gives
+$\norm{Wf_r}_2=O(\delta)$, because $nr\gtrsim1$.
+
+So $f_r$ sits near the ellipse $W=0$. For $0<t\le1$, the points with $\abs W\le t$ lie in an elliptic ring, and there are $O(n^2t+n)$ of them by enclosing their unit squares in a ring of bounded extra width. For larger $t$ count the whole disk. Summing over $t=2^i\delta$, and using $n^2\delta\ge n/r\gtrsim n$,
+\[
+\sum_{\abs x\le n}\frac1{1+W^2/\delta^2}=O(n^2\delta),\qquad
+\sum_{\abs x\le n}\abs{f_r}\le\Bigl(\norm{f_r}_2^2+\delta^{-2}\norm{Wf_r}_2^2\Bigr)^{1/2}O(n\sqrt\delta)=O(n\sqrt\delta).
+\]
+Finally $\sqrt\delta\le r+(nr)^{-1/2}$, and both terms have bounded sums over the shells $r=2^{-i}\gtrsim1/n$.\qed
+
+\subsection*{Proof of Theorem \ref{B}}
+\emph{1. Points at distance $\varepsilon n$.} Put $v=x/n$, $\abs v\le\varepsilon$. Let $\xi_j$, $j=A,B,C$, be the corners $(\pi,0),(0,\pi),(\pi,\pi)$ and $H_j$ the Hessian of $\omega$ there. Near $\xi_j$ the phase $\omega+v\cdot\xi$ has one critical point $\xi_j+z_j(v)$.
+Let $F_j(v)=\omega(\xi_j+z_j(v))+v\cdot z_j(v)$. Then $\nabla F_j=z_j$, $z_j(0)=0$ and $D^2F_j(0)=-H_j^{-1}$. As in Lemma 5, now keeping the exact critical values,
+\begin{equation}\label{e}
+2\pi n\sqrt{ab}\,P_{n-1}(x)=1+sX+tY-stZ+O(\varepsilon)+O_\varepsilon(1/n),
+\end{equation}
+with $X=\sin nF_A(v)$, $Y=\sin nF_B(v)$, $Z=\cos nF_C(v)$. The amplitudes at the corners change by $O(\varepsilon)$. At the cone the radial phase $\pm\omega+v\cdot\xi$ has derivative $\pm1+O(\varepsilon)$, which changes the boundary term by a factor $1+O(\varepsilon)$.
+
+\emph{2. Blocks.} Group the points as $x=2k+e$, $e\in\{0,1\}^2$, and replace $v$ by $2k/n$ in $X,Y,Z$ for all four. Since $\abs{\nabla F_j}=O(\varepsilon)$ this costs $O(\varepsilon)+O(1/n)$. In a block every pair of signs $(s,t)$ occurs once. With the weights
+$w_{st}=(1-sX)(1-tY)(1+stZ)\in[0,8]$,
+\[
+\tfrac14\sum_{s,t}w_{st}\,(1+sX+tY-stZ)=1-X^2-Y^2-Z^2-2XYZ .
+\]
+
+\emph{3. The limiting mean over a patch is $-\frac12$.} Expanded, the right side is $-\frac12$ plus terms $\cos nG$ and $\sin nG$ with $G\in\{2F_A,2F_B,2F_C,\ \pm F_A\pm F_B\pm F_C\}$. The Hessians at $0$ are
+\[
+D^2F_A=\sin A\,\operatorname{diag}(\tfrac1a,-\tfrac1b),\quad D^2F_B=-\sin B\,\operatorname{diag}(\tfrac1a,-\tfrac1b),\quad D^2F_C=\sin C\,\operatorname{diag}(\tfrac1a,\tfrac1b).
+\]
+No $D^2G(0)$ is $0$: in the mixed cases the first two add up to a multiple of $\operatorname{diag}(\frac1a,-\frac1b)$, and $\sin C\ne0$. Choose a direction outside the kernels of these finitely many matrices. At a small multiple $v_0$ of it, $\abs{v_0}<\varepsilon$, every $\nabla G$ is not $0$
+and shorter than $\pi/2$. On a small patch around $v_0$ each $G$ has a coordinate $l$ with $\abs{e^{2i\partial_lG}-1}\ge\kappa>0$. Let $\beta\ge0$ be a nonzero smooth bump compactly supported inside the patch. In $\sum_k\beta(2k/n)e^{inG(2k/n)}$ a step in direction $l$ multiplies the exponential by
+$e^{2i\partial_lG+O(1/n)}$. Divide $\beta$ by this factor minus $1$ and sum by parts. The quotient changes by $O(1/n)$ per step, so the sum is $O(n)$, against $\sum_k\beta(2k/n)\asymp n^2$. No rational independence is needed.
+
+\emph{4. Conclusion.} The errors in steps 1 and 2 enter with total weight at most $8$. Choose $\varepsilon$ so small that they are below $\frac18$ in the mean, then the patch, then $n$ large. The mean over the patch of $\beta\cdot\frac14\sum w_{st}\,2\pi n\sqrt{ab}\,P_{n-1}$ is at most $-\frac14$ times the mean of $\beta$. The factors
+are bounded, so a positive share of the $\asymp n^2$ points has $2\pi n\sqrt{ab}\,P_{n-1}(x)\le-c''$. The sum of the negative parts is then at least of order $n$, and at most $\norm{P_{n-1}}_1=O(n)$.\qed
+
+\noindent In more dimensions, adding up along the other directions shows that the negative part is at least that of the plane with two weights $a_i+a_j<1$. For $m\ge3$ Theorem 4 gives more.
+
+
+\section*{6. Scope, related work and verification}
+The impulse in (1) fixes both time levels. Arbitrary boundary conditions and initial displacements require separate arguments. All statements concern real arithmetic. Negativity alone does not imply instability.
+
+Early work of Friedrichs and Lewy concerned a different discretisation \cite{SS}. Continuous-time lattice propagation \cite{S} also differs from (1). For difference schemes in function spaces see \cite{BTW}. The finite-difference time-domain literature includes discrete Green functions for electromagnetic modelling \cite{VP}, multidimensional transforms \cite{K}, path counting \cite{RK} and dyadic Green functions \cite{J}. We have not established equivalence of all these source conventions or completed a priority review. We make no claim of priority.
+
+Theorem 1 can be checked in \href{https://github.com/codebydaksh/FluxWitness/blob/5d8e6404cac0acec802427719c6894e1a92533f3/phase9c/Classification.lean}{FluxWitness, phase9c/Classification.lean} at revision \texttt{5d8e640}. The declarations \texttt{nonneg\_iff} and \texttt{eventually\_nonneg\_iff} give the classification and its eventual form. The formal proof uses weighted sums in time and logarithmic estimates. The analytic proofs here use stationary phase. No formal verification is claimed for the stronger conclusions of Sections 3--5.
+
+\paragraph{Use of AI tools.} GPT and Claude Opus generated code and formal proofs and contributed to the mathematical arguments, checks and writing. AI-assisted review and numerical checks do not constitute independent peer review.
+
+\begin{thebibliography}{99}\footnotesize\setlength\itemsep{0pt}
+\bibitem{CEP} H. Cohn, N. Elkies, J. Propp, \emph{Local statistics for random domino tilings of the Aztec diamond}, Duke Math. J. 85 (1996). arXiv:math/0008243.
+\bibitem{BBCCR} C. Boutillier, J. Bouttier, G. Chapuy, S. Corteel, S. Ramassamy, \emph{Dimers on rail yard graphs}, 2017. Remark 23, (99). arXiv:1504.05176.
+\bibitem{BTW} P. Brenner, V. Thom\'ee, L. B. Wahlbin, \emph{Besov spaces and applications to difference methods for initial value problems}, Springer, 1975.
+\bibitem{G} A. Grinshpan, \emph{A note on Chebyshev polynomials and finite difference wave equation}, Contemp. Math. 428 (2007), 57--60.
+\bibitem{H} L. H\"ormander, \emph{The analysis of linear partial differential operators I}, Springer, 1983.
+\bibitem{S} P. Schultz, \emph{The wave equation on the lattice in two and three dimensions}, Comm. Pure Appl. Math. 51 (1998).
+\bibitem{SS} A. D. Scott, A. D. Sokal, \emph{Complete monotonicity for inverse powers of some combinatorially defined polynomials}, Acta Math. 213 (2014), 323--392. arXiv:1301.2449.
+\bibitem{VP} J. Vazquez and C. G. Parini, \emph{Discrete Green's function formulation of FDTD method for electromagnetic modelling}, Electronics Letters 35 (1999), 554--555. \href{https://doi.org/10.1049/el:19990416}{doi:10.1049/el:19990416}.
+\bibitem{K} R. Kastner, \emph{A multidimensional Z-transform evaluation of the discrete finite difference time domain Green's function}, IEEE Trans. Antennas Propag. 54 (2006). \href{https://doi.org/10.1109/TAP.2006.872674}{doi:10.1109/TAP.2006.872674}.
+\bibitem{RK} N. Rospsha and R. Kastner, \emph{Closed form FDTD-compatible Green's function based on combinatorics}, J. Comput. Phys. 226 (2007), 798--817. \href{https://doi.org/10.1016/j.jcp.2007.05.017}{doi:10.1016/j.jcp.2007.05.017}.
+\bibitem{J} S.-K. Jeng, \emph{An analytical expression for 3-D dyadic FDTD-compatible Green's function in infinite free space via z-transform and partial difference operators}, IEEE Trans. Antennas Propag. (2011). \href{https://doi.org/10.1109/TAP.2011.2109363}{doi:10.1109/TAP.2011.2109363}.
+\end{thebibliography}
+\end{document}
