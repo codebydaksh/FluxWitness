@@ -1,6 +1,38 @@
-# FluxWitness: conditional verification of a C heat solver
+# FluxWitness
 
-FluxWitness collects Lean 4 proofs, C and Frama-C/WP evidence, numeric experiments, and independently stated trust conditions for a one-dimensional heat-equation benchmark.
+FluxWitness studies numerical solutions of the heat and wave equations. It combines Lean 4 proofs of error bounds and wave positivity with numerical experiments and verification evidence for a C heat solver.
+
+## Publications
+
+### Heat solver
+
+[![Heat solver DOI 10.5281/zenodo.25657098](https://zenodo.org/badge/DOI/10.5281/zenodo.25657098.svg)](https://doi.org/10.5281/zenodo.25657098)
+
+[A floating-point heat equation solver with a machine-checked total error bound in Lean 4](https://doi.org/10.5281/zenodo.25657098)
+
+codebydaksh · Preprint · 2026 · [Heat proofs](phase8/)
+
+### Wave classification
+
+[![Wave classification DOI 10.5281/zenodo.25677952](https://zenodo.org/badge/DOI/10.5281/zenodo.25677952.svg)](https://doi.org/10.5281/zenodo.25677952)
+
+[When is the leapfrog wave response never negative? A classification proved in Lean 4](https://doi.org/10.5281/zenodo.25677952)
+
+codebydaksh · Technical note · 2026 · [Lean classification](phase9c/Classification.lean)
+
+### Sign changes and norm bounds
+
+[![Sign changes and norm bounds DOI 10.5281/zenodo.25678057](https://zenodo.org/badge/DOI/10.5281/zenodo.25678057.svg)](https://doi.org/10.5281/zenodo.25678057)
+
+[Sign changes and sharp norm bounds for the leapfrog wave equation](https://doi.org/10.5281/zenodo.25678057)
+
+codebydaksh · Preprint · 2026 · [PDF and LaTeX](wave-preprint/)
+
+The Lean classification establishes when the impulse response stays nonnegative and when negative values occur at arbitrarily late steps. The stronger results on every sufficiently late step, the number of negative sites and norm growth have analytic proofs only.
+
+To cite the software, use [CITATION.cff](CITATION.cff). To cite a result, use the corresponding DOI above.
+
+## Results by phase
 
 **Frozen RC2 result (2026-11-08).** For the rounded 400-cell model with 223 stored-timestep Heun updates, the pointwise final error against the effective-diffusivity cosine reference is bounded by **7.05 × 10⁻⁹**, provided the initial pointwise error is at most **2.4854 × 10⁻¹⁶**. The reference is evaluated at 223 times the stored timestep. This is **not** an unconditional theorem about arbitrary compiled executables.
 
@@ -58,7 +90,8 @@ An exact-rational checker certified the initial-error premise for 400 initial va
 | `supplements/rounding/` | Arithmetic-comparison harness, data, and figure |
 | `supplements/wider-initialization/` | Post-RC2 wider initial-error theorem and certificates |
 | `supplements/nominal-reference/` | Post-RC2 nominal-diffusivity reference results |
-| `paper/` | Paper draft, with its figure and scripts |
+| `paper/` | Heat equation paper draft, figure and scripts |
+| `wave-preprint/` | Wave preprint and LaTeX source |
 | `LICENSE` | Apache License 2.0 |
 | `THIRD_PARTY_NOTICES.md` | Files and proofs from other projects, with their licences |
 | `docs/` | Scope, evidence provenance, release checksums and audit notes |
@@ -76,7 +109,7 @@ The original frozen RC2 ZIP is preserved **outside this public repository** with
 
 `d55c547640122ca101adba48b4fccd4d70067c2978a2a4c96983a76e5079a1b0`
 
-This repository is a **path-redacted public distribution**, not an identical byte-for-byte reproduction of the original archive. A few archived machine-path strings were replaced; no theorem statements or proof commands were rewritten. See [distribution provenance](docs/DISTRIBUTION_PROVENANCE.md) for the exact modified files. Each public-distribution ZIP has its own checksum and is distinct from the original frozen RC2 archive. No DOI is asserted here.
+This repository is a **path-redacted public distribution**, not an identical byte-for-byte reproduction of the original archive. A few archived machine-path strings were replaced; no theorem statements or proof commands were rewritten. See [distribution provenance](docs/DISTRIBUTION_PROVENANCE.md) for the exact modified files. Each public-distribution ZIP has its own checksum and is distinct from the original frozen RC2 archive. The publication DOIs above identify the papers, not the frozen RC2 archive.
 
 ## Licence
 

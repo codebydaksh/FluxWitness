@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "Cite this entry for FluxWitness software. Cite the relevant paper below for a mathematical result."
+type: software
+title: "FluxWitness"
+authors:
+  - name: "codebydaksh"
+repository-code: "https://github.com/codebydaksh/FluxWitness"
+version: "phase-9c"
+date-released: "2026-12-27"
+license: Apache-2.0
+keywords:
+  - Lean 4
+  - formal verification
+  - floating-point arithmetic
+  - heat equation
+  - wave equation
+references:
+  - type: unpublished
+    title: "A floating-point heat equation solver with a machine-checked total error bound in Lean 4"
+    authors:
+      - name: "codebydaksh"
+    year: 2026
+    doi: "10.5281/zenodo.25657098"
+    url: "https://doi.org/10.5281/zenodo.25657098"
+  - type: report
+    title: "When is the leapfrog wave response never negative? A classification proved in Lean 4"
+    authors:
+      - name: "codebydaksh"
+    year: 2026
+    doi: "10.5281/zenodo.25677952"
+    url: "https://doi.org/10.5281/zenodo.25677952"
+  - type: unpublished
+    title: "Sign changes and sharp norm bounds for the leapfrog wave equation"
+    authors:
+      - name: "codebydaksh"
+    year: 2026
+    doi: "10.5281/zenodo.25678057"
+    url: "https://doi.org/10.5281/zenodo.25678057"
