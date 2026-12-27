@@ -1,8 +1,8 @@
-# Independent clean build on a fresh GitHub machine. Free for public repositories.
-# Builds the frozen RC2 proofs and the Phase 2 to 9c proofs, then checks the Lean solver against the C program.
-name: clean-build
+# Branch-only test. Do not merge this workflow into main.
+name: late-critical-test
 on:
   push:
+    branches: [test-late-critical]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,197 +21,40 @@ jobs:
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: RC2, build from pinned sources
+      - name: Restore dependency cache
         working-directory: rc2/lean
-        run: |
-          set -o pipefail
-          lake exe cache get
-          lake build ReleaseAudit 2>&1 | tee "$GITHUB_WORKSPACE/rc2-build.log"
-      - name: RC2, axiom audit
-        working-directory: rc2/lean
-        run: |
-          set -o pipefail
-          lake env lean ReleaseAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/rc2-axioms.log"
-          test "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/rc2-axioms.log")" -eq 6
-          if grep -q sorryAx "$GITHUB_WORKSPACE/rc2-axioms.log"; then exit 1; fi
-      - name: Phase 2, build
-        working-directory: phase2
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase2-build.log"
-      - name: Phase 2, axiom audit
-        working-directory: phase2
-        run: |
-          set -o pipefail
-          lake env lean Phase2Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase2-axioms.log"
-          test "$(grep -c '^#print axioms' Phase2Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase2-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase2-axioms.log"; then exit 1; fi
-      - name: Phase 2, Lean solver against the C program
-        run: bash phase2/compare-with-c.sh
-      - name: Phase 3, build
-        working-directory: phase3
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase3-build.log"
-      - name: Phase 3, axiom audit
-        working-directory: phase3
-        run: |
-          set -o pipefail
-          lake env lean Phase3Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase3-axioms.log"
-          test "$(grep -c '^#print axioms' Phase3Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase3-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase3-axioms.log"; then exit 1; fi
-      - name: Phase 3, measured errors against the bounds
-        working-directory: phase3
-        run: |
-          lake build rungrid rungiven
-          python3 measure_rounding.py
-          python3 measure_waves.py
-      - name: Phase 4, build
-        working-directory: phase4
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase4-build.log"
-      - name: Phase 4, axiom audit
-        working-directory: phase4
-        run: |
-          set -o pipefail
-          lake env lean Phase4Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase4-axioms.log"
-          test "$(grep -c '^#print axioms' Phase4Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase4-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase4-axioms.log"; then exit 1; fi
-      - name: Phase 4, measured errors against the bounds
-        working-directory: phase4
-        run: |
-          lake build @fluxwitness_phase3/rungiven
-          python3 measure_series.py
-      - name: Phase 5, build
-        working-directory: phase5
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase5-build.log"
-      - name: Phase 5, axiom audit
-        working-directory: phase5
-        run: |
-          set -o pipefail
-          lake env lean Phase5Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase5-axioms.log"
-          test "$(grep -c '^#print axioms' Phase5Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase5-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase5-axioms.log"; then exit 1; fi
-      - name: Phase 6, build
-        working-directory: phase6
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase6-build.log"
-      - name: Phase 6, axiom audit
-        working-directory: phase6
-        run: |
-          set -o pipefail
-          lake env lean Phase6Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase6-axioms.log"
-          test "$(grep -c '^#print axioms' Phase6Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase6-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase6-axioms.log"; then exit 1; fi
-      - name: Phase 6, measured errors against the bounds
-        working-directory: phase6
-        run: |
-          lake build runtransport
-          python3 measure_transport.py
-      - name: Phase 7, build
-        working-directory: phase7
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase7-build.log"
-      - name: Phase 7, axiom audit
-        working-directory: phase7
-        run: |
-          set -o pipefail
-          lake env lean Phase7Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase7-axioms.log"
-          test "$(grep -c '^#print axioms' Phase7Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase7-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase7-axioms.log"; then exit 1; fi
-      - name: Phase 7, measured errors against the bounds
-        working-directory: phase7
-        run: |
-          lake build runequations
-          python3 measure_equations.py
-      - name: Phase 8, build
-        working-directory: phase8
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase8-build.log"
-      - name: Phase 8, axiom audit
-        working-directory: phase8
-        run: |
-          set -o pipefail
-          lake env lean Phase8Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase8-axioms.log"
-          test "$(grep -c '^#print axioms' Phase8Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase8-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase8-axioms.log"; then exit 1; fi
-      - name: Phase 8, measured rate at a fixed time
-        working-directory: phase8
-        run: |
-          gcc -O3 measure_fixed_time.c -o "$RUNNER_TEMP/measure_fixed_time" -lm
-          "$RUNNER_TEMP/measure_fixed_time"
-      - name: Phase 9, build
-        working-directory: phase9
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9-build.log"
-      - name: Phase 9, axiom audit
-        working-directory: phase9
-        run: |
-          set -o pipefail
-          lake env lean Phase9Audit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9-axioms.log"
-          test "$(grep -c '^#print axioms' Phase9Audit.lean)" -eq \
-            "$(grep -c 'depends on axioms: \[propext, Classical.choice, Quot.sound\]' "$GITHUB_WORKSPACE/phase9-axioms.log")"
-          if grep -q sorryAx "$GITHUB_WORKSPACE/phase9-axioms.log"; then exit 1; fi
-      - name: Phase 9, measured errors against the bounds
-        working-directory: phase9
-        run: |
-          lake build runwave
-          python3 measure_wave.py
-      - name: Phase 9b, build
+        run: lake exe cache get
+      - name: Build just the new theorem and its dependencies
         working-directory: phase9b
         run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-build.log"
-      - name: Phase 9b, axiom audit
+          set -euo pipefail
+          lake build LateCritical 2>&1 | tee "$GITHUB_WORKSPACE/late.log"
+          if grep -q sorryAx "$GITHUB_WORKSPACE/late.log"; then exit 1; fi
+      - name: Replay the new module
+        working-directory: phase9b
+        run: lake env leanchecker LateCritical
+      - name: Check the exported theorem independently
         working-directory: phase9b
         run: |
-          set -o pipefail
-          lake env lean Phase9bAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9b-axioms.log"
-          python3 ../checks/axioms.py --self-test
-          python3 ../checks/axioms.py Phase9bAudit.lean "$GITHUB_WORKSPACE/phase9b-axioms.log"
-      - name: Phase 9b, exact checks and measured errors against the bounds
-        working-directory: phase9b
-        run: |
-          lake build runmembrane @fluxwitness_phase9/runwave
-          python3 check_positivity.py
-          python3 measure_membrane.py
-      - name: Phase 9c, build
-        working-directory: phase9c
-        run: |
-          set -o pipefail
-          lake build 2>&1 | tee "$GITHUB_WORKSPACE/phase9c-build.log"
-      - name: Phase 9c, axiom audit
-        working-directory: phase9c
-        run: |
-          set -o pipefail
-          lake env lean Phase9cAudit.lean 2>&1 | tee "$GITHUB_WORKSPACE/phase9c-axioms.log"
-          python3 ../checks/axioms.py --self-test
-          python3 ../checks/axioms.py Phase9cAudit.lean "$GITHUB_WORKSPACE/phase9c-axioms.log"
-      - name: Phase 9c, exact test of the classification and the certified run
-        working-directory: phase9c
-        run: |
-          python3 check_classification.py
-          python3 measure_certified.py
-      - name: Independent checks, leanchecker and nanoda
-        run: |
-          set -o pipefail
-          bash checks/replay.sh 2>&1 | tee "$GITHUB_WORKSPACE/independent-checks.log"
+          set -euo pipefail
+          ulimit -s unlimited || true
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          seen=""
+          check() {  # module theorem
+            lake env leanexport "$1" -- "$2" > "$tmp/export.ndjson"
+            cat > "$tmp/config.json" <<J
+          {"export_file_path":"$tmp/export.ndjson","use_stdin":false,"permitted_axioms":["propext","Classical.choice","Quot.sound"],"unpermitted_axiom_hard_error":true,"nat_extension":true,"string_extension":true,"pp_declars":["$2"],"pp_to_stdout":true,"print_success_message":true}
+          J
+            case " $seen " in *" $2 "*) echo "listed twice: $2" >&2; exit 1 ;; esac
+            seen="$seen $2"
+            echo "$2"
+            echo "  export sha256 $(sha256sum "$tmp/export.ndjson" | cut -d' ' -f1)"
+            lake env nanoda_bin "$tmp/config.json" | grep Checked | sed 's/^/  /'
+          }
+          check LateCritical FluxWitnessP9b.gridPush_negative_every_late
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: logs
-          path: "*.log"
+          name: late-critical-log
+          path: late.log
