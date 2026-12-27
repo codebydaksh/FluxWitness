@@ -1,0 +1,41 @@
+name: Publish FluxWitness Phase 9c
+on:
+  push:
+    branches: [publish-phase-9c-e6ecdc1]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'codebydaksh/FluxWitness' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create the Phase 9c release at the reviewed commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: codebydaksh/FluxWitness
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/codebydaksh/FluxWitness/commits/main --jq .sha)" = "e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Phase 9c
+          
+          FluxWitness classifies when the standard leapfrog wave scheme has a nonnegative impulse response on an infinite grid with fixed nonnegative weights in the CFL range.
+          
+          The Lean proof shows that the response stays nonnegative exactly when at most one direction is active, or when two directions are active and their weights sum to one. In every other case, a negative value occurs somewhere at arbitrarily late steps.
+          
+          - [Classification in Lean 4](https://github.com/codebydaksh/FluxWitness/blob/e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf/phase9c/Classification.lean)
+          - [Build and verification instructions](https://github.com/codebydaksh/FluxWitness/blob/e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf/phase9c/README.md)
+          - [Independent replay script](https://github.com/codebydaksh/FluxWitness/blob/e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf/checks/replay.sh)
+          
+          The stronger claims about every sufficiently late step, negative site counts and sharp norm bounds are analytic arguments in the wave preprint. They have not been machine-checked. The publications describe the use of AI tools and have not been peer reviewed.
+          
+          ## Publications
+          
+          - [A floating-point heat equation solver with a machine-checked total error bound in Lean 4](https://doi.org/10.5281/zenodo.25657098)
+          - [When is the leapfrog wave response never negative? A classification proved in Lean 4](https://doi.org/10.5281/zenodo.25677952)
+          - [Sign changes and sharp norm bounds for the leapfrog wave equation](https://doi.org/10.5281/zenodo.25678057)
+          
+          For software citations, use [CITATION.cff](https://github.com/codebydaksh/FluxWitness/blob/e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf/CITATION.cff).
+          NOTES
+          gh release create phase-9c --target e6ecdc15562a8ce7b40ee2dc7601aa93adf87bdf --title 'FluxWitness Phase 9c — Wave positivity classification in Lean 4' --notes-file "$RUNNER_TEMP/notes.md"
