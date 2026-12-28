@@ -139,7 +139,8 @@ To cite the software, use [CITATION.cff](CITATION.cff). To cite a result, use th
 | `supplements/wider-initialization/` | Post-RC2 wider initial-error theorem and certificates |
 | `supplements/nominal-reference/` | Post-RC2 nominal-diffusivity reference results |
 | `paper/` | Heat equation paper draft, figure and scripts |
-| `wave-preprint/` | Wave preprint and LaTeX source |
+| `wave-paper/` | The complete paper on the sign of the wave scheme, with all proofs and a 20-second test |
+| `wave-preprint/` | Earlier wave preprint and LaTeX source |
 | `LICENSE` | Apache License 2.0 |
 | `THIRD_PARTY_NOTICES.md` | Files and proofs from other projects, with their licences |
 | `docs/` | Scope, evidence provenance, release checksums and audit notes |
