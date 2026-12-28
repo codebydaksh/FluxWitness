@@ -43,11 +43,11 @@ h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0;le
 <p>Each direction has a weight equal to its squared Courant number, (cᵢ Δt / hᵢ)². Count only positive weights. Their sum S lies between 0 and 1 in the CFL range. Fix the weights for the whole run on an infinite grid.</p>
 <div class="mobile">
 <div class="mini"><strong>One active direction</strong><span>Nonnegative at and below the limit.</span></div>
-<div class="mini"><strong>Two active directions</strong><span>Nonnegative at the limit.</span><span class="bad">Negative infinitely often below it.</span></div>
-<div class="mini"><strong>Three or more active directions</strong><span class="bad">Negative infinitely often at and below the limit.</span></div></div>
+<div class="mini"><strong>Two active directions</strong><span>Nonnegative at the limit.</span><span class="bad">Negative at every late step below it.</span></div>
+<div class="mini"><strong>Three or more active directions</strong><span class="bad">Negative at every late step, at and below the limit.</span></div></div>
 <div tabindex="0" class="panel" id="matrix"></div><small>Scroll sideways for both timestep cases →</small>
-<p>“Negative” means that at arbitrarily late steps some site is negative. That site may move. With no active directions the response is nonnegative and S is zero. Reflecting or fixed walls require separate analysis.</p>
-<a href="https://github.com/codebydaksh/FluxWitness/blob/main/phase9c/Classification.lean">Read the Lean theorem ↗</a>
+<p>“Negative” means that some site is negative at every step from some step on. That site may move. With no active directions the response is nonnegative and S is zero. Reflecting or fixed walls require separate analysis.</p>
+<a href="https://github.com/codebydaksh/FluxWitness/blob/main/phase9c/Classification.lean">Read the Lean theorem ↗</a> &nbsp; <a href="https://github.com/codebydaksh/FluxWitness/tree/main/phase10">Every late step ↗</a>
 <details><summary>How the calculation works</summary><p>For horizontal and vertical weights a and b, the next value is 2(1 − a − b) times the current value, plus a times the left and right sum, plus b times the up and down sum, minus the previous value. The experiment multiplies step k by 8<sup>k</sup> to keep every update integral. The surface above joins adjacent samples along each row, with height proportional to the response. All negative samples are marked on top, including those hidden by nearer rows. These visualizations illustrate the theorem.</p></details></section>
 <section id="heat"><span class="tag">03 &nbsp; / &nbsp; Heat equation</span><h2>How close is the computed solution?</h2>
 <p>In a 400-cell heat run, diffusion flattens a cosine profile. Comparing against the PDE solution measures the total difference. Comparing against exact arithmetic for the same discrete method isolates rounding.</p>
@@ -65,7 +65,8 @@ h1,h2,h3{font-family:Georgia,'Times New Roman',serif;font-weight:400;margin:0;le
 <a class="paper" href="https://doi.org/10.5281/zenodo.25657098"><span>A floating-point heat equation solver with a machine-checked total error bound in Lean 4</span><small>Heat preprint ↗</small></a>
 <a class="paper" href="https://doi.org/10.5281/zenodo.25677952"><span>When is the leapfrog wave response never negative? A classification proved in Lean 4</span><small>Technical note ↗</small></a>
 <a class="paper" href="https://doi.org/10.5281/zenodo.25678057"><span>Sign changes and sharp norm bounds for the leapfrog wave equation</span><small>Wave preprint ↗</small></a>
-<p>The classification is formalized in Lean. The stronger results on every sufficiently late step, negative site counts and norm growth have analytic proofs only.</p></section></main>
+<a class="paper" href="https://github.com/codebydaksh/FluxWitness/blob/main/wave-paper/leapfrog-sign.pdf"><span>When does the leapfrog wave scheme answer a push with a negative value?</span><small>Complete paper, draft ↗</small></a>
+<p>The classification and the negative value at every late step are proved in Lean. The results on negative site counts, fixed sites and norm growth have analytic proofs only.</p></section></main>
 <footer><a href="#hero">FluxWitness ↑</a><span>codebydaksh &nbsp; / &nbsp; 2026</span><a href="https://github.com/codebydaksh/FluxWitness/blob/main/CITATION.cff">Cite the software ↗</a></footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -152,10 +153,10 @@ let m=text(32,45,'Active directions',23)+text(490,45,'Below the limit   ·   S &
  m+=rule(32,y-47,1008,y-47)+text(32,y,t,24,ink,'start','Georgia');
  for(let j=0;j<2;j++){
   let x=j?850:490,bad=i>j;
-  m+=text(x,y,bad?'−   Negative infinitely often':'+   Always nonnegative',21,bad?red:green,'middle')
+  m+=text(x,y,bad?'−   Negative at every late step':'+   Always nonnegative',21,bad?red:green,'middle')
  }
 });
-chart('matrix','One direction always stays nonnegative. Two require S = 1. Three or more always admit negative values at arbitrarily late steps.',296,m);
+chart('matrix','One direction always stays nonnegative. Two require S = 1. Three or more have a negative value at every late step.',296,m);
 let f='';
 function box(x,y,w,t,desc){
  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="102" rx="6" stroke="#bfc6ba" fill="#faf9f5"/>'+text(x+20,y+40,t,25,ink,'start','Georgia')+text(x+20,y+74,desc,17,green)
