@@ -23,11 +23,11 @@ Each direction has a fixed nonnegative weight $a_i=(c_i\,\Delta t/h_i)^2$. Let $
 
 ![One direction stays nonnegative. Two stay nonnegative exactly at the limit. With three or more active directions, negative values occur infinitely often throughout the stable range.](figures/research/matrix.svg)
 
-With zero active directions the response also stays nonnegative. In the negative cases, **some site is negative at arbitrarily late steps**. The site can vary. A string with fixed ends can reflect a pulse with reversed sign, so the infinite-grid conclusion does not transfer directly to that setting.
+With zero active directions the response also stays nonnegative. In the negative cases, **some site is negative at every step from some step on**, also [proved in Lean](phase10/). The site can vary. A string with fixed ends can reflect a pulse with reversed sign, so the infinite-grid conclusion does not transfer directly to that setting.
 
 Why does the sign matter? When all kernel entries are nonnegative, their absolute values sum to their ordinary sum. This gives a direct bound on how much local rounding errors can accumulate. Once signs mix, cancellation can hide amplification.
 
-[Earlier work and the classification proof](phase9c/) · [Two-dimensional solver](phase9b/) · [Fixed-end string](phase9/)
+[Complete paper with all proofs](wave-paper/leapfrog-sign.pdf) · [Earlier work and the classification proof](phase9c/) · [Two-dimensional solver](phase9b/) · [Fixed-end string](phase9/)
 
 ## The heat solver
 
@@ -72,7 +72,9 @@ The [replay script](checks/replay.sh) runs Lean’s checker and exports selected
 
 [![Sign changes and norm bounds DOI 10.5281/zenodo.25678057](https://zenodo.org/badge/DOI/10.5281/zenodo.25678057.svg)](https://doi.org/10.5281/zenodo.25678057) &nbsp; codebydaksh · Preprint · 2026 · [PDF and LaTeX](wave-preprint/)
 
-The Lean classification establishes when the impulse response stays nonnegative and when negative values occur at arbitrarily late steps. The stronger results on every sufficiently late step, the number of negative sites and norm growth have analytic proofs only.
+[When does the leapfrog wave scheme answer a push with a negative value?](wave-paper/leapfrog-sign.pdf) codebydaksh · Draft for review · 2026 · [Paper, source and tests](wave-paper/). This is the complete text on the sign of the wave scheme. It replaces the technical note and the wave preprint above and has no DOI yet.
+
+Two results are proved in Lean: when the impulse response stays nonnegative, and that in every other case some site is negative at every sufficiently late step ([Phase 10](phase10/)). The results on the number of negative sites, fixed sites and norm growth have analytic proofs only.
 
 To cite the software, use [CITATION.cff](CITATION.cff). To cite a result, use the corresponding DOI above.
 
@@ -152,7 +154,7 @@ The **post-RC2** wider-premise theorem permits an initial error up to **10⁻¹�
 
 ## Reproduce and review
 
-Start with [RC2 reproduction instructions](rc2/README.md) and the [replay audit](docs/REPLAY_LOG_NOTE.md). On a fresh machine with Lean 4.35, Lake and pinned upstream dependencies, the proposed test is `lake build ReleaseAudit` from `rc2/lean/`. A fully clean upstream-dependency build has not yet been independently demonstrated. Historical local replay and Frama-C/WP evidence are archived, but the compiler, runtime, memory layout, initialization and cross-tool interpretation remain explicit trust boundaries.
+Start with [RC2 reproduction instructions](rc2/README.md) and the [replay audit](docs/REPLAY_LOG_NOTE.md). On a fresh machine with Lean 4.35, Lake and pinned upstream dependencies, the test is `lake build ReleaseAudit` from `rc2/lean/`. [GitHub Actions](https://github.com/codebydaksh/FluxWitness/actions/workflows/clean-build.yml) runs it on a fresh machine for every push, together with all phases. It takes the compiled Mathlib from the official cache. A build that also compiles Mathlib from source, or a run by another person, has not been recorded. Historical local replay and Frama-C/WP evidence are archived, but the compiler, runtime, memory layout, initialization and cross-tool interpretation remain explicit trust boundaries.
 
 ## Integrity and distribution boundary
 
