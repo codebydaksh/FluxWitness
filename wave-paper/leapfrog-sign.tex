@@ -28,7 +28,7 @@ Let $a_1,\dots,a_d\ge0$ be weights with sum $S\le1$. On the grid $\Z^d$ let $P_{
 \begin{equation}\label{eq:rec}
 P_{k+1}(x)=2(1-S)P_k(x)+\sum_{j=1}^d a_j\bigl[P_k(x+e_j)+P_k(x-e_j)\bigr]-P_{k-1}(x).
 \end{equation}
-This is the leapfrog scheme for $u_{tt}=\sum c_j^2u_{x_jx_j}$ with $a_j=(c_j\,\Delta t/h_j)^2$, pushed once at one point. The condition $S\le1$ is the stable (CFL) range, and $S=1$ is the largest timestep. Direction $j$ is
+This is the leapfrog scheme for $u_{tt}=\sum c_j^2u_{x_jx_j}$ with $a_j=(c_j\,\Delta t/h_j)^2$, pushed once at one point. In one dimension it is the usual scheme in the textbook of Richtmyer and Morton \cite[Sec.~10.2]{RM}, who trace it to Courant, Friedrichs and Lewy in 1928. The condition $S\le1$ is the stable (CFL) range, and $S=1$ is the largest timestep. Direction $j$ is
 \emph{active} if $a_j>0$, and $m$ is the number of active directions. We call the weights \emph{good} if $m\le1$, or if $m=2$ and $S=1$. All other weights in the range are \emph{bad}.
 
 \begin{theorem}[Lean: \lean{nonneg\_iff}]\label{thm:class}
@@ -304,7 +304,7 @@ The values add up to $n$, so $\norm{P_{n-1}}_1\ge n$, with equality exactly when
 \emph{Upper bound.} By \eqref{eq:F}, $\norm{P_{n-1}}_2^2\le(2\pi)^{-m}\int\sin^{-2}\omega$. The function $\sin\omega$ vanishes only at $\xi=0$ and, if $S=1$, at $(\pi,\dots,\pi)$, and is at least a constant times the distance to these points. The integral is finite because $m>2$. The support of $P_{n-1}$ has $O(n^m)$ points, and
 Cauchy--Schwarz gives $\norm{P_{n-1}}_1\le Cn^{m/2}$.
 
-\emph{Lower bound.} This is the argument of Brenner and Thom\'ee~\cite{BT}, in $m$ variables. It is written out for one variable in \cite[Sec.~2]{CLPT} and \cite[Sec.~4.1]{AC}. At $\xi_*=(\pi,0,\dots,0)$ we have $\cos\omega=1-2a_1\in(-1,1)$ and an invertible matrix $H_*$ of second derivatives. Let $\chi\ge0$ be smooth, not $0$, with support in a ball $U$ around $\xi_*$, so small that on $U$ $\sin\omega\ne0$ and $\norm{D^2\omega-H_*}\le\frac12\norm{H_*^{-1}}^{-1}$. Let $Q_n$ have the transform $\chi M_n$.
+\emph{Lower bound.} This is the argument of Brenner and Thom\'ee \cite[Thm.~4.1]{BT} for one variable, carried over to $m$ variables. See also \cite[Sec.~2]{CLPT} and \cite[Sec.~4.1]{AC}. In several variables the same step, from a bound on the largest value to a lower bound in another norm, is known for the Schr\"odinger equation, see \cite[Sec.~2]{Bu}. At $\xi_*=(\pi,0,\dots,0)$ we have $\cos\omega=1-2a_1\in(-1,1)$ and an invertible matrix $H_*$ of second derivatives. Let $\chi\ge0$ be smooth, not $0$, with support in a ball $U$ around $\xi_*$, so small that on $U$ $\sin\omega\ne0$ and $\norm{D^2\omega-H_*}\le\frac12\norm{H_*^{-1}}^{-1}$. Let $Q_n$ have the transform $\chi M_n$.
 
 (i) $\norm{Q_n}_\infty\le C_1n^{-m/2}$. With $\psi=\chi/\sin\omega$ we need $I(x)=\int\psi e^{i(n\omega+x\cdot\xi)}d\xi=O(n^{-m/2})$ uniformly in $x$. We have
 \[
@@ -408,15 +408,15 @@ three directions with $S=0.98$. Discrete Bessel functions describe schemes with 
 \paragraph{Positive schemes.} For equations of first order in time there is a general theory of schemes that keep positive data positive, begun by Bolley and Crouzeix~\cite{BC} and extended by Kov\'acs~\cite[Ch.~4]{Ko}. For schemes with several steps it asks that every coefficient is a positive operator \cite[Cor.~4.1.6]{Ko}. In \eqref{eq:rec} the coefficient of
 $P_{k-1}$ is $-1$, so this theory says nothing here, not even in the good cases.
 
-\paragraph{Growth.} The growth of difference schemes in the largest-value norm is a classical subject, see Brenner and Thom\'ee~\cite{BT} and the book by Brenner, Thom\'ee and Wahlbin~\cite{BTW}. L\"ofstr\"om and Thom\'ee~\cite{LT} recall that hyperbolic systems, apart from trivial ones, are well posed only in $L^2$ and not in the other $L^p$. So a loss in the
+\paragraph{Growth.} The growth of difference schemes in the largest-value norm is a classical subject. Brenner and Thom\'ee \cite[Thms.~4.1, 4.2]{BT} find the exact order in every $L_p$ for one-step schemes for the transport equation in one variable. Without damping it is $n^{\abs{1/2-1/p}}$, so $n^{1/2}$ for the largest value. They credit the case $p=\infty$ to Serdjukova and to Hedstrom, 1963 to 1968. They do not treat the wave equation, several variables or signs. The later book by Brenner, Thom\'ee and Wahlbin~\cite{BTW} may. In $d$ variables Bulj~\cite{Bu} proves the order $t^{d\abs{1/2-1/p}}$, for $1<p<\infty$, for the multipliers $e^{it\Phi}$ with most phases $\Phi$ that are homogeneous of degree $0$. Our phase is of another kind and our case is $p=\infty$, but the exponent has the same form. Growth like a power of $n$ is called weak stability in \cite[Sec.~5.2]{RM}. L\"ofstr\"om and Thom\'ee~\cite{LT} recall that hyperbolic systems, apart from trivial ones, are well posed only in $L^2$ and not in the other $L^p$. So a loss in the
 largest value is no surprise. Theorem~\ref{thm:sum} gives its exact order for the scheme \eqref{eq:rec}. We do not claim that it is new.
 
-\paragraph{Gaps in our reading.} We could not read \cite{VP}, \cite{J}, \cite{BTW}, \cite{BT} and Kastner's paper~\cite{K}. We know \cite{VP} through the thesis of its first author, \cite{BT} through \cite{CLPT} and \cite{AC}, and \cite{K} only through a one-page summary of the one-dimensional case~\cite{KH}. Of \cite{RK} we saw the abstract, the introduction and the
+\paragraph{Gaps in our reading.} We could not read \cite{VP}, \cite{J}, \cite{BTW} and Kastner's paper~\cite{K}. We know \cite{VP} through the thesis of its first author, and \cite{K} only through a one-page summary of the one-dimensional case~\cite{KH}. Of \cite{RK} we saw the abstract, the introduction and the
 conclusions. An expert may know the negative cases, or find them easy.
 
 \section{Limits and open questions}
 
-The grid is infinite, the weights are constant in space and time, and there is one push with nothing before it. A wall reflects a push upside down, so near walls negative values appear in the good cases too. A negative value does not mean that the scheme is unstable or inaccurate.
+The grid is infinite, the weights are constant in space and time, and there is one push with nothing before it. A wall reflects a push upside down, so near walls negative values appear in the good cases too. A negative value does not mean that the scheme is unstable or inaccurate. The good case in the plane needs $S=1$ exactly. Richtmyer and Morton \cite[p.~263]{RM} remark, in one dimension, that such an equality has no meaning in a real computation, where the speed is known only to some digits. So in practice two directions are a bad case, unless the numbers are chosen on purpose, as in Section~\ref{sec:error}.
 \begin{enumerate}[nosep]
 \item How large is $K$ in Theorem~\ref{thm:late}? For weights $\frac1{1000},\frac1{1000}$ the first negative value comes at step $57$. Exact runs suggest that very few steps are without one after that.
 \item Is there one constant $C$ in Theorem~\ref{thm:sum} for all weights in the plane? The largest value in our tests was $1.34\,n$. It came from weights just below the largest timestep, with $1-S$ close to $5/n^2$, and hardly depended on the ratio $a:b$.
@@ -437,6 +437,7 @@ other arguments grew out of reviews by both. The author set the goals, approved 
 \bibitem{BBCCR} C. Boutillier, J. Bouttier, G. Chapuy, S. Corteel, S. Ramassamy, \emph{Dimers on rail yard graphs}, 2017. arXiv:1504.05176.
 \bibitem{BT} P. Brenner, V. Thom\'ee, \emph{Stability and convergence rates in $L_p$ for certain difference schemes}, Math. Scand. 27 (1970), 5--23.
 \bibitem{BTW} P. Brenner, V. Thom\'ee, L. B. Wahlbin, \emph{Besov spaces and applications to difference methods for initial value problems}, Lecture Notes in Math. 434, Springer, 1975.
+\bibitem{Bu} A. Bulj, \emph{Generic norm growth of powers of homogeneous unimodular Fourier multipliers}, 2023. arXiv:2308.10582.
 \bibitem{CP} J. M. Cohen, M. Pagliacci, \emph{Explicit solutions for the wave equation on homogeneous trees}, Adv. Appl. Math. 15 (1994), 390--403.
 \bibitem{CEP} H. Cohn, N. Elkies, J. Propp, \emph{Local statistics for random domino tilings of the Aztec diamond}, Duke Math. J. 85 (1996). arXiv:math/0008243.
 \bibitem{CLPT} M. Crouzeix, S. Larsson, S. Piskarev, V. Thom\'ee, \emph{The stability of rational approximations of analytic semigroups}, BIT 33 (1993), 74--84.
@@ -450,6 +451,7 @@ other arguments grew out of reviews by both. The author set the goals, approved 
 \bibitem{Ko} M. Kov\'acs, \emph{On qualitative properties and convergence of time-discretization methods for semigroups}, dissertation, Louisiana State University, 2004.
 \bibitem{LT} J. L\"ofstr\"om, V. Thom\'ee, \emph{Convergence analysis of finite difference schemes for semi-linear initial-value problems}, RAIRO Anal. Num\'er. 10 (1976), 61--86.
 \bibitem{MSA} S. Mirhadi, M. Soleimani, A. Abdolali, \emph{An FFT-based approach in acceleration of discrete Green's function method for antenna analysis}, Progress In Electromagnetics Research M 29 (2013), 17--28.
+\bibitem{RM} R. D. Richtmyer, K. W. Morton, \emph{Difference methods for initial-value problems}, 2nd ed., Interscience, 1967.
 \bibitem{RK} N. Rospsha, R. Kastner, \emph{Closed form FDTD-compatible Green's function based on combinatorics}, J. Comput. Phys. 226 (2007), 798--817.
 \bibitem{SS} A. D. Scott, A. D. Sokal, \emph{Complete monotonicity for inverse powers of some combinatorially defined polynomials}, Acta Math. 213 (2014), 323--392. arXiv:1301.2449.
 \bibitem{St} T. P. Stefa\'nski, \emph{Implementation of FDTD-compatible Green's function on heterogeneous CPU-GPU parallel processing system}, Progress In Electromagnetics Research 135 (2013), 297--316.
